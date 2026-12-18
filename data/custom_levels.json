@@ -1,0 +1,9 @@
+[
+  {
+    "id": "c_mxrqli55_83r2d5",
+    "name": "∀ n : ℕ, ∃ p > n, p.Prime",
+    "goal": "∀ n : ℕ, ∃ p > n, p.Prime",
+    "summary": "实战训练：质数有无穷多个",
+    "custom": true
+  }
+]

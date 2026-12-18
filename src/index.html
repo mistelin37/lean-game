@@ -1,0 +1,2190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L∃∀N GAME</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;overflow:hidden;background:#1e1e1e;color:#d4d4d4;font:14px/1.5 "Microsoft YaHei",system-ui,sans-serif;user-select:none}
+button{font:inherit;color:#cccccc;background:#3c3c3c;border:1px solid #3c3c3c;border-radius:4px;padding:6px 12px;cursor:pointer}
+button:hover{background:#4a4a4a}button:disabled{opacity:.4;cursor:not-allowed}
+.pri{background:#0e639c;border-color:#0e639c;color:#fff;font-weight:700}
+.pri:hover{background:#1177bb}
+.sm{font-size:12px;padding:4px 9px}
+#app{display:flex;flex-direction:column;height:100vh}
+.screen{display:none;flex:1;min-height:0}.screen.on{display:flex}
+#cover{flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px 16px;background:#1e1e1e}
+#cover h1{margin:0 0 14px;font-size:46px;letter-spacing:6px;color:#ffffff;font-weight:800}
+#cover .coverbtn{width:220px;padding:10px 12px;font-size:15px}
+#settle{flex-direction:column;align-items:center;gap:16px;padding:28px 16px;background:#1e1e1e;overflow:auto}
+#settle h1{margin:0;font-size:30px;letter-spacing:3px;color:#ffffff}
+#settle .setcard{width:min(760px,100%);display:flex;flex-direction:column;gap:10px;background:#252526;border:1px solid #3c3c3c;border-radius:4px;padding:14px 16px}
+#settle .setrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#settle .setlabel{flex:0 0 120px;font-size:13px;color:#cccccc}
+#settle .setinput{flex:1;min-width:240px;font:13px Consolas,monospace;padding:7px 9px;background:#3c3c3c;color:#cccccc;border:1px solid #3c3c3c;border-radius:2px;outline:none;user-select:text}
+#settle .setinput:focus{border-color:#007fd4}
+#settle .settext{min-height:32px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#settle .sethint{flex:1;min-width:0;min-height:16px;font-size:12px;color:#9d9d9d;line-height:1.35}
+#settle #setLeanDetect.ok{color:#89d185}
+#settle #setLeanDetect.bad{color:#f48771}
+#settle .setactions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#settle .installbtn{flex:0 0 72px;width:72px;text-align:center}
+.coverhome{position:absolute;top:10px;right:10px;z-index:5;width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;background:#333;border:1px solid #3c3c3c;border-radius:4px;color:#ddd;cursor:pointer}
+.coverhome:hover{background:#464646;color:#fff}
+.battlehome{position:static;flex:0 0 auto;margin-left:2px}
+.pagehome{position:static;margin:0 auto}
+#settle,#menu,#battle{position:relative}
+#menu{flex-direction:column;align-items:center;gap:16px;padding:28px 16px;overflow:auto}
+#menu h1{margin:0;font-size:38px;letter-spacing:4px;color:#ffffff}
+.sub{color:#9d9d9d}.small{font-size:12px;color:#9d9d9d}
+.levels{display:flex;flex-direction:column;width:min(920px,100%);max-height:60vh;overflow-y:auto;background:#252526;border:1px solid #3c3c3c;border-radius:4px}
+.addlevel{flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:8px 14px;background:transparent;border:0;border-top:1px solid #333;border-radius:0;color:#d4d4d4;font-size:20px;cursor:pointer}
+.addlevel:hover{background:#2d2d30;color:#ffffff}
+.lc{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:0;border-bottom:1px solid #333;border-radius:0;padding:9px 14px;cursor:pointer;text-align:left}
+.lc:last-child{border-bottom:0}
+.lc:hover{background:#2d2d30;box-shadow:inset 2px 0 0 #007acc}
+.lc .lcmain{flex:1;min-width:0}
+.lc .lt{font:600 13px Consolas,monospace;color:#9cdcfe;line-height:1.6;word-break:break-word}
+.lc .ls{font-size:12px;color:#9d9d9d;line-height:1.5;margin-top:2px}
+.lcactions{display:flex;gap:6px;flex:0 0 auto}
+.lcactions .lcact{font-size:11px;padding:3px 8px}
+#battle{flex-direction:column;position:relative;background:#1e1e1e}
+.top{display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid #1e1e1e;background:#333333;flex:0 0 auto;color:#cccccc}
+.sp{flex:1}
+#lvlname{min-width:0;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mode{font-size:12px;color:#9d9d9d}
+.mode.ok{color:#89d185}
+.mode.bad{color:#f48771}
+#modeNote.ok{color:#89d185}
+#modeNote.bad{color:#f48771}
+.battlebody{flex:1;min-height:0;display:flex;min-width:0;background:#1e1e1e}
+.deckcol{flex:0 0 290px;min-width:250px;display:flex;flex-direction:column;gap:8px;min-height:0;padding:10px 10px 8px;background:#252526;border-right:1px solid #3c3c3c;color:#cccccc}
+.deckhead{flex:0 0 auto;font-size:13px;font-weight:800;letter-spacing:1px;color:#cccccc}
+.deckbar{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;min-width:0}
+.tab{font-size:11.5px;padding:3px 8px;border-radius:4px;background:#2d2d30;border:1px solid #3c3c3c;color:#cccccc;cursor:pointer;white-space:nowrap}
+.tab:hover{background:#3e3e42;color:#ffffff;border-color:#007acc}
+.tab.on{background:#094771;border-color:#007acc;color:#ffffff}
+#deckSearch{width:100%;background:#3c3c3c;border:1px solid #3c3c3c;border-radius:2px;color:#cccccc;font:12px Consolas,monospace;padding:5px 8px;outline:none}
+#deckSearch::placeholder{color:#9d9d9d}
+#deckSearch:focus{border-color:#007fd4}
+.palette{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow-y:auto;padding:2px 2px 6px}
+.card{flex:0 0 auto;display:flex;flex-direction:column;gap:2px;background:#2d2d30;border:1px solid #3c3c3c;border-radius:4px;padding:6px 8px;cursor:pointer;text-align:left;position:relative;transition:.12s;color:#cccccc}
+.card:hover{transform:translateX(2px);border-color:#007acc;background:#37373d}
+.card .cn{font:700 12.5px Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d4d4d4}
+.card .cd{font-size:10.5px;color:#9d9d9d;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.card.disabled{opacity:.35;pointer-events:none}
+.midcol{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;min-height:0;padding:10px 12px 6px}
+.panehead{flex:0 0 auto;font-size:12px;color:#9d9d9d;letter-spacing:1px}
+.codepanel{flex:1;min-height:0;display:flex;flex-direction:column;background:#1e1e1e;border:1px solid #3c3c3c;border-radius:2px;overflow:hidden;position:relative}
+#argUnicodeMenu,#customUnicodeMenu{position:fixed;z-index:1000;display:none;width:240px;max-height:180px;overflow:auto;background:#252526;border:1px solid #007acc;border-radius:3px;box-shadow:0 6px 18px #0008;font:12px Consolas,monospace;color:#cccccc}
+#argUnicodeMenu.on,#customUnicodeMenu.on{display:block}
+#argUnicodeMenu .um,#customUnicodeMenu .um{display:flex;gap:10px;align-items:center;padding:4px 8px;cursor:pointer;white-space:nowrap}
+#argUnicodeMenu .um.on,#argUnicodeMenu .um:hover,#customUnicodeMenu .um.on,#customUnicodeMenu .um:hover{background:#094771;color:#fff}
+#argUnicodeMenu .um .us,#customUnicodeMenu .um .us{width:28px;color:#89d185;text-align:center;font-size:15px}
+#argUnicodeMenu .um .un,#customUnicodeMenu .um .un{color:#9d9d9d;flex:1}
+#argUnicodeMenu .um.on .un,#argUnicodeMenu .um:hover .un,#customUnicodeMenu .um.on .un,#customUnicodeMenu .um:hover .un{color:#fff}
+#unicodeMenu{position:absolute;z-index:20;display:none;width:260px;max-height:220px;overflow:auto;background:#252526;border:1px solid #007acc;border-radius:3px;box-shadow:0 6px 18px #0008;font:12px Consolas,monospace;color:#cccccc}
+#unicodeMenu.on{display:block}
+#unicodeMenu .um{display:flex;gap:10px;align-items:center;padding:4px 8px;cursor:pointer;white-space:nowrap}
+#unicodeMenu .um.on,#unicodeMenu .um:hover{background:#094771;color:#fff}
+#unicodeMenu .um .us{width:28px;color:#89d185;text-align:center;font-size:15px}
+#unicodeMenu .um .un{color:#9d9d9d;flex:1}
+#unicodeMenu .um.on .un,#unicodeMenu .um:hover .un{color:#fff}
+.codehead{flex:0 0 auto;padding:8px 12px 6px 0;border-bottom:1px solid #2d2d30;font:14px/1.65 Consolas,monospace;color:#d4d4d4;white-space:pre-wrap;word-break:break-word;user-select:text}
+.codehead .ln{color:#858585;display:inline-block;width:46px;text-align:right;padding-right:6px;margin-right:6px;user-select:none;box-sizing:border-box}
+.editorwrap{flex:1;min-height:0;display:flex;overflow:hidden;background:#1e1e1e}
+.gutter{flex:0 0 46px;min-width:46px;overflow:hidden;padding:8px 6px 8px 0;text-align:right;font:14px/1.65 Consolas,monospace;color:#858585;user-select:none;white-space:pre}
+.gutter .gl{line-height:1.65}
+#codeeditor{flex:1;min-width:0;min-height:0;resize:none;border:0;outline:none;background:#1e1e1e;color:#d4d4d4;padding:8px 12px;font:14px/1.65 Consolas,monospace;white-space:pre;overflow:auto;tab-size:2;margin:0;user-select:text;caret-color:#aeafad}
+#codeeditor::selection{background:#264f78}
+#diagnostics{display:none;flex:0 0 auto;max-height:180px;overflow:auto;margin-top:8px;background:#252526;border:1px solid #be1100;border-radius:2px;padding:6px 10px;font:12px/1.55 Consolas,monospace;color:#f48771;user-select:text}
+#diagnostics.has-warn-only{border-color:#6b6b3a;color:#dcdcaa}
+#diagnostics.on{display:block}
+.diagtitle{font-weight:700;color:#f48771;margin-bottom:4px}
+.diagerr{display:flex;gap:8px;align-items:flex-start;padding:2px 0}
+.diagline{flex:0 0 auto;color:#d7ba7d}
+.diagmsg{flex:1;min-width:0;white-space:pre-wrap;word-break:break-word}
+.diagmore{color:#9d9d9d;margin-top:4px}
+.rightcol{flex:0 0 clamp(310px,26vw,380px);min-width:290px;display:flex;flex-direction:column;gap:8px;min-height:0;padding:10px 10px 8px;background:#252526;border-left:1px solid #3c3c3c}
+.bag{flex:0 0 auto;max-height:30vh;min-height:110px;display:flex;flex-direction:column;background:#252526;border:2px solid #3c3c3c;border-radius:6px;padding:6px 8px;color:#d4d4d4}
+.bh{font-weight:800;letter-spacing:1px;display:flex;gap:8px;align-items:center}
+.cnt{font-size:12px;color:#9d9d9d;font-weight:400}
+.bag .cnt{color:#9d9d9d}
+.slots{flex:1;min-height:0;overflow:auto;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.slot{min-width:86px;padding:5px 8px;background:#2d2d30;border:1px solid #3c3c3c;border-radius:3px;text-align:center;cursor:pointer;position:relative;max-width:100%;color:#cccccc}
+.slot:hover{border-color:#007acc}
+.slot .sn{font:700 15px Consolas,monospace}
+.slot .st{font:11px Consolas,monospace;color:#9d9d9d;word-break:break-word}
+.slot.anon{opacity:.55;border-style:dashed;cursor:not-allowed}
+.anonmark{font-size:9px;color:#9d9d9d;position:absolute;right:4px;top:2px}
+.emptybag{color:#9d9d9d;font-size:12.5px;line-height:1.8;padding:8px 4px}
+.targetpanel{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.enemy{position:relative;width:100%;background:#252526;border:2px solid #3c3c3c;border-radius:6px;padding:12px 14px 10px;text-align:center;color:#d4d4d4}
+.etag{font-size:11px;color:#9d9d9d;letter-spacing:1px}
+.target{font:600 17px/1.5 Consolas,"Cascadia Mono",monospace;color:#d4d4d4;margin-top:4px;white-space:pre-wrap;word-break:break-word}
+#argp{position:fixed;left:50%;bottom:176px;transform:translateX(-50%);width:min(700px,94vw);background:#252526;border:2px solid #007acc;border-radius:6px;padding:10px 12px;display:none;z-index:45;box-shadow:0 14px 40px #000a;color:#d4d4d4}
+#argp.on{display:block}
+#argp{max-height:72vh;overflow:auto}
+#argp .aph{display:flex;gap:8px;align-items:center;font-weight:700;margin-bottom:6px}
+#argp .apd{font-size:12px;color:#9d9d9d;font-weight:400}
+#apchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+#apchips button{font:13px Consolas,monospace;padding:3px 10px;border-radius:3px}
+#argfields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:6px;max-height:36vh;overflow:auto}
+.af{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#9d9d9d}
+.afl{display:flex;gap:6px;align-items:center;color:#cccccc}
+.afopt{font-size:10.5px;color:#9d9d9d;border:1px solid #3c3c3c;border-radius:3px;padding:0 4px;line-height:1.5}
+.afi{width:100%;font:14px Consolas,monospace;padding:7px 9px;background:#3c3c3c;color:#cccccc;border:1px solid #3c3c3c;border-radius:2px;outline:none;user-select:text}
+.afi:focus{border-color:#007fd4}
+#apmsg{display:none;font-size:12px;color:#f48771;margin-top:6px}
+#apmsg.on{display:block}
+.apbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+#result{display:none;flex:0 0 auto;background:#252526;border:2px solid #be1100;border-radius:6px;padding:10px 12px;text-align:left;user-select:text;color:#d4d4d4}
+#result.on{display:block}
+#result.bad{border-color:#be1100}
+#result .rt{font-size:16px;font-weight:800;letter-spacing:1px;color:#f48771;text-align:center}
+#result .rs{font-size:12px;color:#9d9d9d;margin-top:3px}
+#result code{font-family:Consolas,monospace;color:#9cdcfe}
+#result pre{margin:8px 0 0;text-align:left;font:12px Consolas,monospace;color:#f48771;background:#1e1e1e;border:1px solid #3c3c3c;border-radius:2px;padding:6px 8px;white-space:pre-wrap;user-select:text;max-height:160px;overflow:auto}
+#result button{background:#3c3c3c;border-color:#3c3c3c;color:#cccccc}
+#result button:hover{background:#4a4a4a}
+#log{position:fixed;right:0;top:44px;bottom:0;width:330px;background:#252526;border-left:1px solid #3c3c3c;padding:10px;overflow:auto;font-size:12.5px;transform:translateX(103%);transition:.2s;z-index:55;color:#cccccc}
+#log.on{transform:none}
+.le{color:#9d9d9d;padding:2px 4px}.le code{font-family:Consolas,monospace;color:#d4d4d4}.le.good{color:#89d185}.le.bad{color:#f48771}.le.sys{color:#9cdcfe}
+#end{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:100}
+#end.on{display:flex}
+#endbox{max-width:720px;width:calc(100% - 40px);max-height:84vh;overflow:auto;background:#252526;border:2px solid #3c3c3c;border-radius:8px;padding:20px;text-align:center;color:#d4d4d4}
+#endbox pre{text-align:left;background:#1e1e1e;border:1px solid #3c3c3c;border-radius:2px;padding:10px;font:13px/1.6 Consolas,monospace;white-space:pre-wrap;user-select:text}
+#endbox .mb{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+#customModal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:120}
+#customModal.on{display:flex}
+#customBox{width:min(720px,calc(100% - 40px));max-height:86vh;overflow:auto;background:#252526;border:2px solid #3c3c3c;border-radius:8px;padding:20px;color:#d4d4d4}
+#customBox h2{margin:0 0 14px;font-size:20px;color:#ffffff}
+#customBox label{display:block;margin:10px 0 5px;font-size:12px;color:#cccccc}
+#customBox textarea{width:100%;resize:none;font:13px/1.5 Consolas,monospace;padding:8px;background:#1e1e1e;color:#d4d4d4;border:1px solid #3c3c3c;border-radius:2px;outline:none}
+#customBox textarea:focus{border-color:#007fd4}
+#customMsg{min-height:20px;margin-top:8px;font-size:12px;color:#f48771}
+#customBox .mb{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+</style>
+</head>
+<body>
+<div id="app">
+<section id="cover" class="screen on">
+  <h1>L∃∀N GAME</h1>
+  <button class="pri coverbtn" id="btnstart">开始游戏</button>
+  <button class="coverbtn" id="btnsettings">Lean 连接设置</button>
+  <button class="coverbtn" id="btnquit">退出</button>
+</section>
+<section id="settle" class="screen">
+  <h1>Lean 连接设置</h1>
+  <div class="setcard">
+    <div class="setrow">
+      <div class="setlabel">Lean 环境目录</div>
+      <div class="setinput settext" id="setLeanDir"></div>
+      <button class="sm" id="btnPickLean">选择文件夹</button>
+    </div>
+    <div class="sethint" id="setLeanDetect"></div>
+    <div class="setrow">
+      <div class="setlabel">下载目录</div>
+      <div class="setinput settext" id="setDownloadDir"></div>
+      <button class="sm" id="btnPickDownload">选择文件夹</button>
+    </div>
+    <div class="setrow">
+      <div class="setlabel">Lean 内核安装</div>
+      <button class="sm installbtn" id="btnDownloadLean">下载</button>
+      <div class="sethint" id="setDownloadProgress"></div>
+    </div>
+    <div class="setrow">
+      <div class="setlabel">Mathlib 安装</div>
+      <button class="sm installbtn" id="btnDownloadMathlib">下载</button>
+      <div class="sethint" id="setMathlibProgress"></div>
+    </div>
+    <div class="setactions">
+      <button class="sm" id="btnCancelDownload">中止下载</button>
+    </div>
+    <div class="setactions">
+      <button class="sm" id="btnRecheckLean">重新检测</button>
+      <button class="sm" id="btnRestoreDefault">恢复默认下载目录</button>
+    </div>
+  </div>
+  <button class="coverhome pagehome" title="返回封面" aria-label="返回封面" onclick="showCover()">⌂</button>
+</section>
+<section id="menu" class="screen">
+  <h1>L∃∀N GAME</h1>
+  <div class="levels" id="levels"></div>
+  <div class="small" id="modeNote">正在检测 Lean 连接…</div>
+  <button class="coverhome pagehome" title="返回封面" aria-label="返回封面" onclick="showCover()">⌂</button>
+</section>
+<section id="battle" class="screen">
+  <div class="top">
+    <b id="lvlname"></b><span class="sp"></span>
+    <span class="mode" id="modeTxt">Lean 检测中…</span>
+    <button class="sm" id="btnlog">日志</button>
+    <button class="coverhome battlehome" title="返回封面" aria-label="返回封面" onclick="showCover()">⌂</button>
+  </div>
+  <div class="battlebody">
+    <aside class="deckcol">
+      <div class="deckhead">Tactic / 范式</div>
+      <div class="deckbar">
+        <div class="tabs" id="deckTabs"></div>
+        <input id="deckSearch" autocomplete="off" spellcheck="false" placeholder="搜索 tactic / 范式…">
+      </div>
+      <div class="palette" id="cards"></div>
+    </aside>
+    <main class="midcol">
+      <div class="panehead">证明代码</div>
+      <div class="codepanel" id="codepanel">
+        <div class="codehead" id="codehead"></div>
+        <div class="editorwrap">
+          <div class="gutter" id="gutter"></div>
+          <textarea id="codeeditor" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+        </div>
+        <div id="unicodeMenu"></div>
+      </div>
+      <div id="diagnostics"></div>
+    </main>
+    <aside class="rightcol">
+      <div class="bag">
+        <div class="bh">背包 <span class="cnt" id="bagcnt"></span></div>
+        <div class="slots" id="slots"></div>
+      </div>
+      <div class="targetpanel">
+        <div class="enemy">
+          <div class="etag">当前目标</div>
+          <div class="target" id="target"></div>
+        </div>
+      </div>
+      <div id="result"></div>
+    </aside>
+  </div>
+  <div id="argp">
+    <div class="aph"><span id="aptitle"></span><span class="sp"></span><span class="apd" id="apdesc"></span></div>
+    <div id="argfields"></div>
+    <div id="apchips"></div>
+    <div id="apmsg"></div>
+    <div class="apbtns"><button class="sm" id="apcancel">取消 (Esc)</button><button class="sm pri" id="apok">插入 (Enter)</button></div>
+  </div>
+  <div id="argUnicodeMenu"></div>
+  <div id="log"><h3 style="margin:0 0 6px">运行记录</h3><div id="logbody"></div></div>
+</section>
+</div>
+<div id="end"><div id="endbox"></div></div>
+<div id="customUnicodeMenu"></div>
+<div id="customModal" aria-hidden="true">
+  <div id="customBox">
+    <h2 id="customBoxTitle">新建关卡</h2>
+    <label for="customGoal">命题的 Lean 表述</label>
+    <textarea id="customGoal" rows="4" spellcheck="false" placeholder="例如：∀ p : Prop, p → p"></textarea>
+    <label for="customSummary">简介</label>
+    <textarea id="customSummary" rows="3" placeholder="一句话说明这个关卡"></textarea>
+    <div id="customMsg"></div>
+    <div class="mb">
+      <button class="sm" id="customCancel">取消</button>
+      <button class="sm pri" id="customCreate">创建</button>
+    </div>
+  </div>
+</div>
+<script>
+/* =========================================================
+ * 一、数据：Tactic、范式与命题
+ * ========================================================= */
+const DECKS = [
+  {id:'intro', name:'引入/拆解', keys:['intro','intros','rintro','cases','rcases','obtain','induction','rename_i']},
+  {id:'build', name:'构造/应用', keys:['constructor','apply','exact','refine','assumption','exists','left','right','split','exfalso','by_cases']},
+  {id:'struct', name:'结构/背包', keys:['have','let','show','specialize','clear','revert','symm','funext','ext']},
+  {id:'simp', name:'化简/改写', keys:['simp','simp_all','dsimp','simpa','rwa','rw','rewrite','erw','unfold','change','subst','injection','norm_cast','push_cast']},
+  {id:'finish', name:'收尾/自动化', keys:['rfl','trivial','contradiction','omega','decide','native_decide','grind','ac_rfl','congr']},
+  {id:'paradigm', name:'范式', keys:['p_by_cases_left_right','p_constructor_exact','p_cases_assumption']},
+];
+const CARDS = {
+  intro:  {type:'tactic', desc:'点名引入 ∀ 变量 / → 假设'},
+  intros: {type:'tactic', desc:'一次引入剩余全部的 ∀ / →'},
+  rintro: {type:'tactic', desc:'用模式引入假设'},
+  cases:  {type:'tactic', desc:'拆开假设，可填多个目标'},
+  rcases: {type:'tactic', desc:'拆开并给各部分命名'},
+  obtain: {type:'tactic', desc:'解构并命名，填写模式与项'},
+  induction: {type:'tactic', desc:'归纳，会生成多个目标'},
+  rename_i: {type:'tactic', desc:'给匿名假设起名字'},
+  constructor: {type:'tactic', desc:'用构造子拆目标（∧ 生成两个目标）'},
+  apply:  {type:'tactic', desc:'用假设 / 引理匹配目标'},
+  exact:  {type:'term',   desc:'用项完成当前目标'},
+  refine: {type:'tactic', desc:'用带洞的项构造证明'},
+  assumption: {type:'term', desc:'找与目标类型一致的假设'},
+  exists: {type:'tactic', desc:'给出 ∃ 的见证项'},
+  left:   {type:'tactic', desc:'选择 ∨ 的左支'},
+  right:  {type:'tactic', desc:'选择 ∨ 的右支'},
+  split:  {type:'tactic', desc:'拆开 if / match 目标'},
+  exfalso:{type:'tactic', desc:'把目标换成 False'},
+  by_cases: {type:'tactic', desc:'按命题分情况，可给假设命名'},
+  have:   {type:'tactic', desc:'引入新假设：填写名称和内容，自动补全 := by'},
+  let:    {type:'tactic', desc:'定义局部变量：名称和值'},
+  show:   {type:'tactic', desc:'声明当前目标形式'},
+  specialize: {type:'tactic', desc:'把假设应用到参数上'},
+  clear:  {type:'tactic', desc:'从背包删除假设'},
+  revert: {type:'tactic', desc:'把假设放回目标（变 →）'},
+  symm:   {type:'tactic', desc:'翻转等式目标'},
+  funext: {type:'tactic', desc:'函数相等 → 逐点证明'},
+  ext:    {type:'tactic', desc:'按外延性拆开相等目标'},
+  simp:   {type:'tactic', desc:'化简；可指定引理和作用位置'},
+  simp_all: {type:'tactic', desc:'化简所有目标与假设；可指定引理'},
+  dsimp:  {type:'tactic', desc:'只做定义化简；可指定引理和位置'},
+  simpa:  {type:'tactic', desc:'化简后用 using 项完成目标'},
+  rwa:    {type:'tactic', desc:'先 rw 再 assumption；可指定位置'},
+  rw:     {type:'tactic', desc:'按引理重写目标；可指定位置'},
+  rewrite:{type:'tactic', desc:'按引理重写；可指定位置'},
+  erw:    {type:'tactic', desc:'rw 的宽松版本；可指定位置'},
+  unfold: {type:'tactic', desc:'展开定义；可指定位置'},
+  change: {type:'tactic', desc:'把目标改成等价形式；可指定位置'},
+  subst:  {type:'tactic', desc:'用等式假设做代入'},
+  injection: {type:'tactic', desc:'从构造子相等推出参数相等'},
+  norm_cast: {type:'tactic', desc:'对齐强制转换；可指定位置'},
+  push_cast: {type:'tactic', desc:'把强制转换往内推；可指定引理和位置'},
+  rfl:    {type:'term',   desc:'证明 a = a'},
+  trivial:{type:'tactic', desc:'处理平凡的 True / 空目标'},
+  contradiction: {type:'tactic', desc:'从矛盾假设结束目标'},
+  omega:  {type:'tactic', desc:'线性整数 / 自然数算术'},
+  decide: {type:'tactic', desc:'用可判定性直接判定'},
+  native_decide: {type:'tactic', desc:'编译后判定（更快）'},
+  grind:  {type:'tactic', desc:'通用自动化证明'},
+  ac_rfl: {type:'tactic', desc:'交换 / 结合律等式证明'},
+  congr:  {type:'tactic', desc:'把相等目标拆成子目标'},
+  p_by_cases_left_right: {type:'paradigm', label:'by_cases / left / right', includes:['by_cases','left','right'], desc:'按命题分情况，并为两支分别写入 left / right（分支骨架）。'},
+  p_constructor_exact: {type:'paradigm', label:'constructor / exact', includes:['constructor','exact'], desc:'拆成两个子目标，并分别用 exact 结束。'},
+  p_cases_assumption: {type:'paradigm', label:'cases / assumption', includes:['cases','assumption'], desc:'拆开一个假设，并为两个分支写入 assumption。'},
+};
+const COVERED_TACTICS = new Set(Object.values(CARDS).flatMap(c => c.includes || []));
+const CARD_KEYS = DECKS.flatMap(d => d.keys).filter(k => !COVERED_TACTICS.has(k));
+let LEVELS = [
+  {name:'∀ p : Prop, p → p', goal:'∀ p : Prop, p → p',
+    summary:'基础逻辑：引入假设并直接使用。'},
+  {name:'∀ p q : Prop, p → q → p', goal:'∀ p q : Prop, p → q → p',
+    summary:'基础逻辑：使用较早的假设。'},
+  {name:'∀ p q : Prop, p → q → q ∧ p', goal:'∀ p q : Prop, p → q → q ∧ p',
+    summary:'基础逻辑：拆解目标并交换合取顺序。'},
+  {name:'∀ p q : Prop, p → (p → q) → q', goal:'∀ p q : Prop, p → (p → q) → q',
+    summary:'基础逻辑：应用蕴含假设。'},
+  {name:'∀ p q r : Prop, (p → q) → (q → r) → p → r', goal:'∀ p q r : Prop, (p → q) → (q → r) → p → r',
+    summary:'基础逻辑：传递地应用蕴含。'},
+  {name:'∀ n : Nat, n + 0 = n', goal:'∀ n : Nat, n + 0 = n',
+    summary:'Mathlib 小定理：自然数加法的化简。'},
+  {name:'∀ p q : Prop, p ∨ q → q ∨ p', goal:'∀ p q : Prop, p ∨ q → q ∨ p',
+    summary:'Mathlib 小定理：析取交换。'},
+  {name:'∀ n : Nat, ∃ m : Nat, m = n', goal:'∀ n : Nat, ∃ m : Nat, m = n',
+    summary:'Mathlib 小定理：存在量词见证。'},
+  {name:'∀ p : Prop, p ∨ ¬p', goal:'∀ p : Prop, p ∨ ¬p',
+    summary:'Mathlib 小定理：排中律。'},
+  {name:'∀ a b : Nat, a = b → a + 1 = b + 1', goal:'∀ a b : Nat, a = b → a + 1 = b + 1',
+    summary:'Mathlib 小定理：等式替换与自然数加法。'},
+  {name:'∀ n : Nat, n.factorial > 0', goal:'∀ n : Nat, n.factorial > 0',
+    summary:'Mathlib 小定理：阶乘为正。'},
+  {name:'∀ n : Nat, 0 ≤ n', goal:'∀ n : Nat, 0 ≤ n',
+    summary:'Mathlib 小定理：自然数非负。'}
+];
+
+/* =========================================================
+ * 二、工具
+ * ========================================================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const norm = s => String(s == null ? '' : s).replace(/\s+/g,' ').trim();
+const txt = s => String(s == null ? '' : s).trim();
+function unwrap(s){
+  s = String(s == null ? '' : s).trim();
+  while (s.length > 1 && s[0] === '(' && s[s.length-1] === ')') {
+    let d = 0, ok = true;
+    for (let i = 0; i < s.length; i++) {
+      if (s[i] === '(') d++;
+      else if (s[i] === ')') { d--; if (d === 0 && i < s.length-1) { ok = false; break; } }
+    }
+    if (!ok) break;
+    s = s.slice(1, -1).trim();
+  }
+  return s;
+}
+// 在括号深度 0 处按 op（→ 或 ∧ 或 =）切开；找不到返回 null
+function splitTop(s, op){
+  s = String(s == null ? '' : s);
+  const parts = [];
+  let depth = 0, start = 0, found = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if ('({['.includes(ch)) depth++;
+    else if (')}]'.includes(ch)) depth--;
+    else if (depth === 0 && ch === op) { parts.push(s.slice(start, i).trim()); start = i + 1; found = true; }
+  }
+  if (!found) return null;
+  parts.push(s.slice(start).trim());
+  return parts;
+}
+function isRefl(t){
+  const p = splitTop(t, '=');
+  return !!(p && p.length === 2 && unwrap(p[0]) === unwrap(p[1]));
+}
+function needsParen(t){ return /\s/.test(String(t)) && !/^\s*[⟨(]/.test(String(t)); }
+function freshNameForType(ty, used){
+  const first = norm(ty).split(' ')[0].replace(/[^A-Za-z0-9_α-ωΑ-Ω]/g, '');
+  let base = 'h' + (first || '');
+  let nm = base, k = 1;
+  while (used.has(nm)) { k++; nm = base + k; }
+  used.add(nm);
+  return nm;
+}
+// 同一个输入框里的多值：按空格或顶层逗号分开，括号/尖括号里的空格和逗号保留。
+// 让“← h”这类前缀与后面的项保持在一起。
+function splitList(value){
+  const src = String(value == null ? '' : value).replace(/\r\n/g, '\n').trim();
+  if (!src) return [];
+  const raw = [];
+  let cur = '', depth = 0;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if ('([{⟨'.includes(ch)) { depth++; cur += ch; continue; }
+    if (')]}⟩'.includes(ch)) { depth = Math.max(0, depth - 1); cur += ch; continue; }
+    if (depth === 0 && (ch === ',' || /\s/.test(ch))) {
+      if (cur.trim()) raw.push(cur.trim());
+      cur = '';
+    } else cur += ch;
+  }
+  if (cur.trim()) raw.push(cur.trim());
+  const out = [];
+  let pending = '';
+  for (const tk of raw) {
+    if (tk === '←' || tk === '<-' || tk === '↑' || tk === '↓') {
+      pending = pending ? pending + ' ' + tk : tk;
+    } else if (pending) {
+      out.push(pending + ' ' + tk);
+      pending = '';
+    } else out.push(tk);
+  }
+  if (pending) out.push(pending);
+  return out;
+}
+function bracketList(value){
+  const xs = splitList(value);
+  return xs.length ? ' [' + xs.join(', ') + ']' : '';
+}
+function atSuffix(value){
+  const xs = splitList(value);
+  return xs.length ? ' at ' + xs.join(' ') : '';
+}
+function lineInfo(text, pos){
+  const p = Math.max(0, Math.min(Number(pos) || 0, text.length));
+  const line = text.slice(0, p).split('\n').length - 1;
+  let start = text.lastIndexOf('\n', p - 1) + 1;
+  let end = text.indexOf('\n', p);
+  if (end < 0) end = text.length;
+  return { line: line, start: start, end: end, text: text.slice(start, end) };
+}
+function leadingIndent(line){ const m = String(line || '').match(/^[ \t]*/); return m ? m[0] : ''; }
+function nextIndentFor(line){
+  const s = String(line || '').trim();
+  let base = leadingIndent(line);
+  if (s && (/^·/.test(s) || /:=\s*by\s*$/.test(s))) base += '  ';
+  return base;
+}
+function indentCode(code, prefix){
+  return String(code).split('\n').map(l => l ? prefix + l : '').join('\n');
+}
+function proofLineCount(body){
+  if (!String(body || '').trim()) return 0;
+  return String(body).split('\n').length;
+}
+
+/* ---------- 解析目标状态文本 ----------
+ * 来源是 $/lean/plainGoal 的 goals（每个字符串是一个目标的「上下文 + ⊢ 目标」），
+ * 回退时也可能是 diagnostics 里的 "unsolved goals\n..." 消息。
+ * 多目标：目标之间空一行，后续目标以 "case <名字>" 开头。
+ * 上下文每行形如 "a b : Prop"（多个名字共用类型）；缩进行是上一行类型的续行。
+ * 匿名（不可引用）的名字带 ✝ 后缀。
+ */
+function parseGoalData(data){
+  const goals = [];
+  let cur = null;
+  const close = () => { if (cur && (cur.target || cur.context.length)) goals.push(cur); cur = null; };
+  const lines = String(data == null ? '' : data).split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].replace(/\r$/, '');
+    const t = line.trim();
+    if (!t) { if (cur && cur.target) close(); continue; }
+    if (t === 'unsolved goals') continue;
+    const cm = t.match(/^case\s+(\S+)/);
+    if (cm) { close(); cur = { name: cm[1], context: [], target: '' }; continue; }
+    if (!cur) cur = { name: null, context: [], target: '' };
+    if (!cur.target && t.startsWith('⊢')) { cur.target = t.slice(1).trim(); continue; }
+    if (cur.target) { cur.target += '\n' + line; continue; }
+    if (/^\s/.test(line) && cur.context.length) {
+      cur.context[cur.context.length-1].type += ' ' + t;
+      continue;
+    }
+    const m = t.match(/^(.+?)\s*:\s*(.*)$/);
+    if (m) {
+      const rawType = m[2].trim();
+      const eq = rawType.indexOf(':=');
+      const ty = (eq >= 0 ? rawType.slice(0, eq) : rawType).trim();
+      const val = eq >= 0 ? rawType.slice(eq + 2).trim() : '';
+      m[1].trim().split(/\s+/).filter(Boolean).forEach(nm => {
+        cur.context.push({ name: nm, type: ty, value: val, anon: nm.includes('✝') });
+      });
+    } else if (cur.context.length) {
+      cur.context[cur.context.length-1].type += ' ' + t;
+    }
+  }
+  close();
+  return goals;
+}
+function parsePlainGoals(goal){
+  if (!goal || !Array.isArray(goal.goals)) return null;
+  let out = [];
+  goal.goals.forEach(g => { out = out.concat(parseGoalData(String(g))); });
+  return out;
+}
+function codeWithInfosText(v){
+  if (v == null) return '';
+  if (typeof v === 'string') return v;
+  if (Array.isArray(v)) return v.map(codeWithInfosText).join('');
+  if (typeof v === 'object') {
+    if (typeof v.text === 'string') return v.text;
+    if (v.tag) return codeWithInfosText(v.tag);
+    if (v.append) return codeWithInfosText(v.append);
+    if (v.contents) return codeWithInfosText(v.contents);
+  }
+  return '';
+}
+function parseInteractiveGoals(ig){
+  if (!ig || !Array.isArray(ig.goals)) return null;
+  return ig.goals.map(g => {
+    const context = [];
+    (g.hyps || []).forEach(h => {
+      const names = Array.isArray(h.names) && h.names.length ? h.names : [''];
+      const type = codeWithInfosText(h.type).trim();
+      const value = h.val ? codeWithInfosText(h.val).trim() : '';
+      names.forEach(name => context.push({ name: name || '✝', type, value, anon: !name || name.includes('✝') }));
+    });
+    return { name: g.userName || null, context, target: codeWithInfosText(g.type).trim() };
+  });
+}
+function interpretCheck(res){
+  const diagnostics = Array.isArray(res && res.diagnostics) ? res.diagnostics : [];
+  const realErrors = diagnostics.filter(d => d && Number(d.severity) === 1 && !/^\s*unsolved goals/i.test(String(d.message || '')));
+  const errors = realErrors.map(d => {
+    const r = d.range || d.fullRange;
+    const line = r && r.start ? Number(r.start.line) + 1 : null;
+    return { data: String(d.message || 'Lean 报错'), line: line };
+  });
+  const warnings = diagnostics.filter(d => d && Number(d.severity) !== 1 && String(d.message || '').trim()).map(d => {
+    const r = d.range || d.fullRange;
+    const line = r && r.start ? Number(r.start.line) + 1 : null;
+    return { data: String(d.message || 'Lean 提示'), line: line };
+  });
+  const sorryWarning = diagnostics.some(d => Number(d.severity) !== 1 && /sorry/i.test(String(d.message || '')));
+  if (sorryWarning) {
+    warnings.push({ data: "证明使用了 'sorry'，不能过关。", line: null });
+  }
+  let diagGoals = [];
+  diagnostics.forEach(d => {
+    const msg = String(d.message || '');
+    if (/^\s*unsolved goals/i.test(msg)) diagGoals = diagGoals.concat(parseGoalData(msg));
+  });
+  let cursorGoals = parseInteractiveGoals(res && res.interactiveGoal);
+  if (!cursorGoals || !cursorGoals.length) cursorGoals = parsePlainGoals(res && res.goal);
+  if ((!cursorGoals || !cursorGoals.length || cursorGoals.every(g => !g.target)) && diagGoals.length) cursorGoals = diagGoals;
+  if (cursorGoals.length && diagGoals.length) {
+    const dg = diagGoals[0];
+    if (dg && dg.target && cursorGoals[0] && dg.target !== cursorGoals[0].target) {
+      // Prefer the post-tactic goal state when plainGoal is stale at an empty line.
+      cursorGoals = diagGoals;
+    }
+  }
+  if (!cursorGoals) cursorGoals = [];
+  let endGoals = parsePlainGoals(res && res.endGoal);
+  if ((!endGoals || !endGoals.length) && diagGoals.length) endGoals = diagGoals;
+  if (!endGoals) endGoals = [];
+  return { errors: errors, warnings: warnings, goals: cursorGoals, endGoals: endGoals, proved: errors.length === 0 && warnings.length === 0 && endGoals.length === 0 };
+}
+
+/* ---------- 目标分析：intro 建议 & 自动证明搜索 ---------- */
+function introPlan(target, ctx){
+  const items = [];
+  let s = String(target == null ? '' : target).trim();
+  while (s.startsWith('∀') || s.startsWith('∀ ')) {
+    const off = s.startsWith('∀') ? 1 : 7;
+    let depth = 0, end = -1;
+    for (let i = off; i < s.length; i++) {
+      const ch = s[i];
+      if ('({['.includes(ch)) depth++;
+      else if (')}]'.includes(ch)) depth--;
+      else if (ch === ',' && depth <= 0) { end = i; break; }
+    }
+    if (end < 0) break;
+    const seg = s.slice(off, end);
+    let j = 0;
+    while (j < seg.length) {
+      while (j < seg.length && /\s/.test(seg[j])) j++;
+      if (j >= seg.length) break;
+      const open = seg[j];
+      if ('({['.includes(open)) {
+        const closeCh = open === '(' ? ')' : (open === '{' ? '}' : ']');
+        let d = 0, k = j, closeAt = -1;
+        for (; k < seg.length; k++) {
+          if (seg[k] === open) d++;
+          else if (seg[k] === closeCh) { d--; if (d === 0) { closeAt = k; break; } }
+        }
+        if (closeAt < 0) { j++; continue; }
+        addBinder(seg.slice(j + 1, closeAt));
+        j = closeAt + 1;
+      } else {
+        let k = j;
+        while (k < seg.length && !'({['.includes(seg[k])) k++;
+        addBinder(seg.slice(j, k));
+        j = k;
+      }
+    }
+    s = s.slice(end + 1).trim();
+  }
+  function addBinder(inner) {
+    inner = inner.trim();
+    if (!inner) return;
+    const idx = inner.indexOf(':');
+    let namesStr, ty;
+    if (idx < 0) { namesStr = inner; ty = '?'; }
+    else { namesStr = inner.slice(0, idx); ty = inner.slice(idx + 1).trim(); }
+    namesStr.trim().split(/\s+/).filter(Boolean).forEach(nm => items.push({ name:nm, type:ty, given:true }));
+  }
+  const arrows = splitTop(s, '→');
+  if (arrows && arrows.length >= 2) {
+    arrows.slice(0, -1).forEach(t => items.push({ name:null, type:unwrap(t), given:false }));
+  }
+  const used = new Set((ctx || []).map(h => h.name));
+  items.forEach(it => { if (it.given) used.add(it.name); });
+  let hn = 1;
+  items.forEach(it => {
+    if (it.given) return;
+    const simple = /^[A-Za-zα-ωΑ-Ω_][A-Za-z0-9_'α-ωΑ-Ω]*$/.test(it.type) && !['Prop','Type','Sort'].includes(it.type);
+    let nm = simple ? ('h' + it.type) : null;
+    if (!nm || used.has(nm)) { do { nm = 'h' + (hn++); } while (used.has(nm)); }
+    used.add(nm);
+    it.suggested = nm;
+  });
+  return items;
+}
+function prove(target, ctx, depth){
+  if (depth < 0) return null;
+  const T = unwrap(norm(target));
+  if (isRefl(T)) return 'rfl';
+  const and = splitTop(T, '∧');
+  if (and && and.length === 2) {
+    const a = prove(and[0], ctx, depth - 1);
+    if (!a) return null;
+    const b = prove(and[1], ctx, depth - 1);
+    if (!b) return null;
+    return '⟨' + a + ', ' + b + '⟩';
+  }
+  for (const h of (ctx || [])) {
+    if (h.anon) continue;
+    if (unwrap(norm(h.type)) === T) return h.name;
+  }
+  for (const h of (ctx || [])) {
+    if (h.anon) continue;
+    const fn = splitTop(unwrap(norm(h.type)), '→');
+    if (fn && fn.length >= 2) {
+      const argT = fn.slice(0, -1).join(' → ');
+      const resT = fn[fn.length - 1];
+      if (unwrap(resT) === T) {
+        const a = prove(argT, ctx, depth - 1);
+        if (a) return h.name + ' ' + (needsParen(a) ? '(' + a + ')' : a);
+      }
+    }
+  }
+  return null;
+}
+
+/* ---------- 每个 tactic 的弹窗字段 ----------
+ * 固定参数：每个参数一个输入框；并列多值参数：一个输入框，提示用空格分割。
+ * 这里只覆盖各 tactic 的常用形态；配置项、discharger、完全自定义的 with 分支等
+ * 高级写法可以直接在可编辑证明体里补充。
+ */
+function fld(key, label, kind, opts){
+  return Object.assign({ key:key, label:label, kind:kind || '' }, opts || {});
+}
+const FORMS = {
+  intro: {
+    fields:[fld('names','变量 / 假设名','intro',{list:true, optional:true})],
+    build(v){ const xs = splitList(v.names); return 'intro' + (xs.length ? ' ' + xs.join(' ') : ''); }
+  },
+  rintro: {
+    fields:[fld('patterns','引入模式','intro',{list:true})],
+    build(v){ return 'rintro ' + splitList(v.patterns).join(' '); }
+  },
+  cases: {
+    fields:[fld('targets','要拆开的项或假设','targets',{list:true})],
+    build(v){ return 'cases ' + splitList(v.targets).join(', '); }
+  },
+  rcases: {
+    fields:[
+      fld('targets','要拆开的项或假设','targets',{list:true}),
+      fld('names','请输入每个分支名称','pattern',{list:true})
+    ],
+    build(v){
+      const names = splitList(v.names);
+      const branches = names.length ? names.join(' | ') : '_';
+      return 'rcases ' + splitList(v.targets).join(', ') + ' with ' + branches;
+    }
+  },
+  obtain: {
+    fields:[
+      fld('pattern','解构模式','pattern'),
+      fld('term','项或假设','hyp')
+    ],
+    build(v){ return 'obtain ' + txt(v.pattern) + ' := ' + txt(v.term); }
+  },
+  induction: {
+    fields:[fld('targets','归纳的项','targets',{list:true})],
+    build(v){ return 'induction ' + splitList(v.targets).join(', '); }
+  },
+  rename_i: {
+    fields:[fld('names','新名字','names',{list:true})],
+    build(v){ return 'rename_i ' + splitList(v.names).join(' '); }
+  },
+  apply: {
+    fields:[fld('term','要应用的项','term')],
+    build(v){ return 'apply ' + txt(v.term); }
+  },
+  exact: {
+    fields:[fld('term','证明项','term')],
+    build(v){ return 'exact ' + txt(v.term); }
+  },
+  refine: {
+    fields:[fld('term','带洞的项','term')],
+    build(v){ return 'refine ' + txt(v.term); }
+  },
+  exists: {
+    fields:[fld('witnesses','见证项','terms',{list:true})],
+    build(v){ return 'exists ' + splitList(v.witnesses).join(', '); }
+  },
+  by_cases: {
+    fields:[
+      fld('name','假设名','',{optional:true}),
+      fld('prop','命题','type')
+    ],
+    build(v){ const nm = txt(v.name); return 'by_cases ' + (nm ? nm + ' : ' : '') + txt(v.prop); }
+  },
+  have: {
+    fields:[
+      fld('name','名称',''),
+      fld('type','内容（命题）','type')
+    ],
+    build(v){ return 'have ' + txt(v.name) + ' : ' + txt(v.type) + ' := by'; }
+  },
+  let: {
+    fields:[
+      fld('name','名称','',{optional:true}),
+      fld('value','值','term')
+    ],
+    build(v){ const nm = txt(v.name); return 'let ' + (nm ? nm + ' := ' : '') + txt(v.value); }
+  },
+  show: {
+    fields:[fld('type','目标形式','type')],
+    build(v){ return 'show ' + txt(v.type); }
+  },
+  specialize: {
+    fields:[
+      fld('hyp','假设','hyp'),
+      fld('args','参数','terms',{list:true, optional:true})
+    ],
+    build(v){ const xs = splitList(v.args); return 'specialize ' + txt(v.hyp) + (xs.length ? ' ' + xs.join(' ') : ''); }
+  },
+  clear: {
+    fields:[fld('names','要移除的假设','hyps',{list:true})],
+    build(v){ return 'clear ' + splitList(v.names).join(' '); }
+  },
+  revert: {
+    fields:[fld('names','要放回目标的假设','hyps',{list:true})],
+    build(v){ return 'revert ' + splitList(v.names).join(' '); }
+  },
+  funext: {
+    fields:[fld('vars','变量 / 项','',{list:true, optional:true})],
+    build(v){ const xs = splitList(v.vars); return 'funext' + (xs.length ? ' ' + xs.join(' ') : ''); }
+  },
+  ext: {
+    fields:[fld('patterns','外延性模式','',{list:true, optional:true})],
+    build(v){ const xs = splitList(v.patterns); return 'ext' + (xs.length ? ' ' + xs.join(' ') : ''); }
+  },
+  simp: {
+    fields:[
+      fld('lemmas','引理','lemmas',{list:true, optional:true}),
+      fld('loc','位置','locs',{list:true, optional:true})
+    ],
+    build(v){ return 'simp' + bracketList(v.lemmas) + atSuffix(v.loc); }
+  },
+  simp_all: {
+    fields:[fld('lemmas','引理','lemmas',{list:true, optional:true})],
+    build(v){ return 'simp_all' + bracketList(v.lemmas); }
+  },
+  dsimp: {
+    fields:[
+      fld('lemmas','引理','lemmas',{list:true, optional:true}),
+      fld('loc','位置','locs',{list:true, optional:true})
+    ],
+    build(v){ return 'dsimp' + bracketList(v.lemmas) + atSuffix(v.loc); }
+  },
+  simpa: {
+    fields:[
+      fld('lemmas','引理','lemmas',{list:true, optional:true}),
+      fld('using','使用的项','term',{optional:true})
+    ],
+    build(v){ const u = txt(v.using); return 'simpa' + bracketList(v.lemmas) + (u ? ' using ' + u : ''); }
+  },
+  rwa: {
+    fields:[
+      fld('rules','引理','rewrite',{list:true}),
+      fld('loc','位置','hyp',{optional:true})
+    ],
+    build(v){ const l = txt(v.loc); return 'rwa [' + splitList(v.rules).join(', ') + ']' + (l ? ' at ' + l : ''); }
+  },
+  rw: {
+    fields:[
+      fld('rules','引理','rewrite',{list:true}),
+      fld('loc','位置','locs',{list:true, optional:true})
+    ],
+    build(v){ return 'rw [' + splitList(v.rules).join(', ') + ']' + atSuffix(v.loc); }
+  },
+  rewrite: {
+    fields:[
+      fld('rules','引理','rewrite',{list:true}),
+      fld('loc','位置','locs',{list:true, optional:true})
+    ],
+    build(v){ return 'rewrite [' + splitList(v.rules).join(', ') + ']' + atSuffix(v.loc); }
+  },
+  erw: {
+    fields:[
+      fld('rules','引理','rewrite',{list:true}),
+      fld('loc','位置','locs',{list:true, optional:true})
+    ],
+    build(v){ return 'erw [' + splitList(v.rules).join(', ') + ']' + atSuffix(v.loc); }
+  },
+  unfold: {
+    fields:[
+      fld('names','定义名','ids',{list:true}),
+      fld('loc','位置','locs',{list:true, optional:true})
+    ],
+    build(v){ return 'unfold ' + splitList(v.names).join(' ') + atSuffix(v.loc); }
+  },
+  change: {
+    fields:[
+      fld('type','目标形式','type'),
+      fld('loc','位置','locs',{list:true, optional:true})
+    ],
+    build(v){ return 'change ' + txt(v.type) + atSuffix(v.loc); }
+  },
+  subst: {
+    fields:[fld('targets','要代入的项或假设','terms',{list:true})],
+    build(v){ return 'subst ' + splitList(v.targets).join(' '); }
+  },
+  injection: {
+    fields:[fld('term','项或假设','term')],
+    build(v){ return 'injection ' + txt(v.term); }
+  },
+  norm_cast: {
+    fields:[fld('loc','位置','locs',{list:true, optional:true})],
+    build(v){ return 'norm_cast' + atSuffix(v.loc); }
+  },
+  push_cast: {
+    fields:[
+      fld('lemmas','引理','lemmas',{list:true, optional:true}),
+      fld('loc','位置','locs',{list:true, optional:true})
+    ],
+    build(v){ return 'push_cast' + bracketList(v.lemmas) + atSuffix(v.loc); }
+  },
+  p_by_cases_left_right: {
+    fields:[
+      fld('name','假设名','',{optional:true}),
+      fld('prop','命题','type')
+    ],
+    build(v){ const nm = txt(v.name); return 'by_cases ' + (nm ? nm + ' : ' : '') + txt(v.prop) + '\n· left\n· right'; }
+  },
+  p_constructor_exact: {
+    fields:[
+      fld('left','左证明项','term'),
+      fld('right','右证明项','term')
+    ],
+    build(v){ return 'constructor\n· exact ' + txt(v.left) + '\n· exact ' + txt(v.right); }
+  },
+  p_cases_assumption: {
+    fields:[fld('hyp','假设','hyp')],
+    build(v){ return 'cases ' + txt(v.hyp) + '\n· assumption\n· assumption'; }
+  },
+};
+for (const k of ['intros','constructor','assumption','left','right','split','exfalso','symm','rfl','trivial','contradiction','omega','decide','native_decide','grind','ac_rfl','congr']) {
+  FORMS[k] = { fields:[], build: () => k };
+}
+
+/* =========================================================
+ * 三、证明状态与 Lean 通信
+ * ========================================================= */
+let S = null;
+let flashTimer = null;
+let argCtx = null;
+let deckCat = 'all';
+let deckQuery = '';
+
+function headerFor(st){ return 'theorem proof_target : ' + st.lv.goal + ' := by'; }
+// 发送给 Lean 的完整代码：定理头固定，证明体每一行自动补两个空格作为基础缩进。
+function codeFor(st){
+  const bodyLines = String(st.body == null ? '' : st.body).split('\n').map(l => '  ' + l);
+  return [headerFor(st)].concat(bodyLines).join('\n') + '\n';
+}
+function proofText(st){
+  const bodyLines = String(st.body == null ? '' : st.body).split('\n').map(l => '  ' + l);
+  return [headerFor(st)].concat(bodyLines).join('\n');
+}
+function currentProofLine(){
+  const st = S;
+  if (!st) return 0;
+  const ta = $('codeeditor');
+  const pos = ta && typeof ta.selectionStart === 'number' ? ta.selectionStart : 0;
+  return lineInfo(st.body, pos).line;
+}
+function snapshotBeforeChange(st){
+  if (!st) return;
+  if (st.typingTimer) { clearTimeout(st.typingTimer); st.typingTimer = null; }
+  st.typing = false;
+  const ta = $('codeeditor');
+  const start = ta && typeof ta.selectionStart === 'number' ? ta.selectionStart : (st.lastSel ? st.lastSel.start : 0);
+  const end = ta && typeof ta.selectionEnd === 'number' ? ta.selectionEnd : (st.lastSel ? st.lastSel.end : 0);
+  st.lastSel = { start:start, end:end };
+  st.undo.push({ body:st.body, start:start, end:end });
+  if (st.undo.length > 200) st.undo.shift();
+}
+function setEditorText(st, newBody, selStart, selEnd, opts){
+  opts = opts || {};
+  const ta = $('codeeditor');
+  if (st.typingTimer) { clearTimeout(st.typingTimer); st.typingTimer = null; }
+  st.typing = false;
+  const body = String(newBody == null ? '' : newBody);
+  st.body = body;
+  if (st.lastSel == null) st.lastSel = { start:0, end:0 };
+  if (ta) {
+    ta.value = body;
+    const a = Math.max(0, Math.min(Number(selStart) || 0, body.length));
+    const b = Math.max(a, Math.min(Number(selEnd) || 0, body.length));
+    try { ta.selectionStart = a; ta.selectionEnd = b; } catch (e) {}
+    st.lastSel = { start:a, end:b };
+  }
+  const info = lineInfo(body, st.lastSel.start);
+  st.cursorLine = info.line;
+  updateGutter();
+  if (opts.focus) { try { if (ta) ta.focus(); } catch (e) {} }
+  if (opts.render !== false) render();
+  if (opts.schedule !== false) scheduleCheck(st, opts.delay != null ? opts.delay : 80);
+}
+function commitEditorChange(st, newBody, selStart, selEnd, opts){
+  opts = opts || {};
+  if (opts.pushUndo !== false) snapshotBeforeChange(st);
+  setEditorText(st, newBody, selStart, selEnd, opts);
+}
+
+/* ---------- 与 Lean 桥接通信 ---------- */
+function setBridge(ok, envOk, envText){
+  const mt = $('modeTxt');
+  const usable = !!ok && envOk !== false;
+  if (mt) {
+    mt.textContent = usable ? 'Lean 已连接' : 'Lean 未连接';
+    mt.classList.toggle('ok', usable);
+    mt.classList.toggle('bad', !usable);
+  }
+  const mn = $('modeNote');
+  if (mn) {
+    if (envOk === false) mn.textContent = envText || '当前所选 Lean 文件夹不可用';
+    else if (!ok) mn.textContent = '尚未连接本机 Lean 桥接，请运行 start_game.bat';
+    else if (envText) mn.textContent = envText;
+    else mn.textContent = '本机 Lean 桥接已连接';
+    mn.classList.toggle('ok', usable);
+    mn.classList.toggle('bad', !usable);
+  }
+}
+function checkBridge(){
+  return fetch('/bridge-status').then(r => r.json()).then(j => {
+    const ok = !!j.connected;
+    setBridge(ok, j.envOk, j.envText);
+    return ok && j.envOk !== false;
+  }).catch(() => { setBridge(false); return false; });
+}
+function waitBridge(ms){
+  ms = ms || 15000;
+  const t0 = Date.now();
+  return new Promise(resolve => {
+    const tick = () => {
+      checkBridge().then(ok => {
+        if (ok || Date.now() - t0 > ms) resolve(ok);
+        else setTimeout(tick, 400);
+      });
+    };
+    tick();
+  });
+}
+function postJson(url, payload){
+  // Bridge 侧是 Windows PowerShell 5.1：可打印的 Unicode 字符会被它错误解码成 '?'。
+  // 浏览器发送请求时统一把非 ASCII 字符写成 \uXXXX，服务器 JSON.parse 后会还原。
+  const body = JSON.stringify(payload).replace(/[^\x00-\x7F]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+  return fetch(url, { method:'POST', headers:{'Content-Type':'text/plain'}, body: body }).then(r => r.json());
+}
+function waitResult(id){
+  return new Promise((resolve, reject) => {
+    const t0 = Date.now();
+    const loop = () => {
+      fetch('/verify-result?id=' + encodeURIComponent(id)).then(r => r.json()).then(r => {
+        if (!r.done) {
+          if (Date.now() - t0 > 970000) return reject(new Error('验证超时：Lean 没有回应'));
+          return setTimeout(loop, 80);
+        }
+        resolve(r);
+      }).catch(reject);
+    };
+    loop();
+  });
+}
+function runLeanQuery(code, line){
+  return waitBridge().then(ok => {
+    if (!ok) throw new Error('本机 Lean 桥接还没连上：请确认 start_game.bat 已启动并且桥接在运行。');
+    return postJson('/verify-queue', { code:code, line:line });
+  }).then(j => {
+    if (!j || !j.id) throw new Error((j && j.error) || '服务器没有创建验证任务');
+    return waitResult(j.id);
+  }).then(res => {
+    if (res && res.error) throw new Error(String(res.error));
+    return res;
+  });
+}
+
+/* ---------- 查询调度：代码/光标变化后只保留最新一次结果 ---------- */
+function scheduleCheck(st, delay){
+  if (!st || S !== st) return;
+  st.seq++;
+  if (st.queryTimer) { clearTimeout(st.queryTimer); st.queryTimer = null; }
+  st.pendingCheck = false;
+  const ms = delay == null ? 260 : delay;
+  st.queryTimer = setTimeout(() => {
+    st.queryTimer = null;
+    if (S === st) startCheck(st);
+  }, ms);
+}
+function startCheck(st){
+  if (!st || S !== st) return;
+  if (st.inflight) { st.pendingCheck = true; return; }
+  st.inflight = true;
+  st.checking = true;
+  const seq = st.seq;
+  const line = currentProofLine() + 1;
+  const code = codeFor(st);
+  runLeanQuery(code, line).then(res => {
+    if (S !== st) return;
+    st.inflight = false;
+    if (seq === st.seq) {
+      const info = interpretCheck(res);
+      st.errors = info.errors;
+      st.warnings = info.warnings || [];
+      st.goals = info.goals;
+      st.endGoals = info.endGoals;
+      st.proved = info.proved;
+      st.checking = false;
+      st.checkedSeq = seq;
+      if (st.proved && !st.won) {
+        st.won = true;
+        if (argOpen()) closeArg();
+        render();
+        win();
+        return;
+      }
+      render();
+      if (argOpen()) refreshChips();
+    } else {
+      st.checking = false;
+      if (st.pendingCheck) {
+        st.pendingCheck = false;
+        startCheck(st);
+      }
+    }
+  }).catch(err => {
+    if (S !== st) return;
+    st.inflight = false;
+    st.checking = false;
+    render();
+    if (st.pendingCheck) {
+      st.pendingCheck = false;
+      startCheck(st);
+    }
+  });
+}
+
+/* =========================================================
+ * 四、渲染
+ * ========================================================= */
+function updateGutter(){
+  const st = S;
+  const g = $('gutter');
+  const ta = $('codeeditor');
+  if (!st || !g) return;
+  const lines = String(st.body == null ? '' : st.body).split('\n');
+  g.innerHTML = lines.map((_, i) => '<div class="gl">' + (i + 2) + '</div>').join('');
+  if (ta) g.scrollTop = ta.scrollTop;
+}
+function render(){
+  const st = S;
+  if (!st) return;
+  $('lvlname').textContent = st.lv.name;
+  const head = $('codehead');
+  if (head) head.innerHTML = '<span class="ln">1</span>' + esc(headerFor(st));
+  const act = st.goals[0];
+  let targetText;
+  if (st.proved) targetText = '所有目标已证明';
+  else if (act) targetText = act.target;
+  else if (st.errors && st.errors.length) targetText = 'error';
+  else if (st.checking) targetText = 'Lean 正在检查…';
+  else targetText = 'no goals';
+  $('target').textContent = targetText;
+  renderBackpack();
+  if (!st.cardsReady || st.cardsDisabledFor !== st.proved) renderCards();
+  renderDiagnostics();
+  updateGutter();
+}
+function renderBackpack(){
+  const st = S;
+  if (!st) return;
+  const act = st.goals[0];
+  const ctx = act ? act.context : [];
+  $('bagcnt').textContent = ctx.length ? ('（' + ctx.length + ' 个假设）') : '';
+  const box = $('slots');
+  if (!ctx.length) { box.innerHTML = ''; return; }
+  box.innerHTML = ctx.map((h, i) => {
+    const anon = h.name.includes('✝');
+    return '<div class="slot' + (anon ? ' anon' : '') + '" data-i="' + i + '" title="' +
+      (anon ? 'Lean 生成的匿名名，不能直接引用。请执行 assumption，或先用 rcases / rename_i 命名。' : '点击使用该假设') + '">' +
+      (anon ? '<span class="anonmark">匿名</span>' : '') +
+      '<div class="sn">' + esc(h.name) + '</div><div class="st">' + esc(h.type) + (h.value ? ' := ' + esc(h.value) : '') + '</div></div>';
+  }).join('');
+  box.querySelectorAll('.slot').forEach(el => { el.onclick = () => clickHyp(+el.dataset.i); });
+}
+function renderDiagnostics(){
+  const st = S;
+  const box = $('diagnostics');
+  if (!st || !box) return;
+  const errs = st.errors || [];
+  const warns = st.warnings || [];
+  box.classList.toggle('has-warn-only', !errs.length && warns.length > 0);
+  if (!errs.length && !warns.length) {
+    box.classList.remove('on');
+    box.innerHTML = '';
+    return;
+  }
+  let html = '';
+  if (errs.length) {
+    html += '<div class="diagtitle">Lean 报错</div>';
+    errs.slice(0, 8).forEach(e => {
+      html += '<div class="diagerr">' +
+        (e.line ? '<span class="diagline">第 ' + esc(e.line) + ' 行</span>' : '') +
+        '<span class="diagmsg">' + esc(e.data || '') + '</span></div>';
+    });
+    if (errs.length > 8) html += '<div class="diagmore">另有 ' + (errs.length - 8) + ' 处，请先修正前面的错误。</div>';
+  }
+  if (warns.length) {
+    warns.slice(0, 8).forEach(e => {
+      html += '<div class="diagerr">' +
+        (e.line ? '<span class="diagline">第 ' + esc(e.line) + ' 行</span>' : '') +
+        '<span class="diagmsg">' + esc(e.data || '') + '</span></div>';
+    });
+  }
+  box.innerHTML = html;
+  box.classList.add('on');
+}
+function renderDeckTabs(){
+  const box = $('deckTabs');
+  if (!box) return;
+  const tabs = [{id:'all', name:'全部'}].concat(DECKS.map(d => ({id:d.id, name:d.name})));
+  box.innerHTML = tabs.map(t => '<button class="tab' + (deckCat === t.id ? ' on' : '') + '" data-cat="' + t.id + '">' + esc(t.name) + '</button>').join('');
+  box.querySelectorAll('.tab').forEach(b => {
+    b.onclick = () => {
+      deckCat = b.dataset.cat;
+      const cp = $('cards'); if (cp) cp.scrollTop = 0;
+      renderDeckTabs();
+      renderCards();
+    };
+  });
+}
+function deckFilteredKeys(){
+  const base = deckCat === 'all'
+    ? CARD_KEYS
+    : (((DECKS.find(d => d.id === deckCat) || {}).keys || CARD_KEYS).filter(k => !COVERED_TACTICS.has(k)));
+  const q = deckQuery.trim().toLowerCase();
+  if (!q) return base;
+  return base.filter(k => {
+    const c = CARDS[k] || {};
+    return (k + ' ' + (c.label || '') + ' ' + (c.desc || '')).toLowerCase().includes(q);
+  });
+}
+function renderCards(){
+  const st = S;
+  const box = $('cards');
+  if (!box) return;
+  if (!st) return;
+  const keys = deckFilteredKeys();
+  if (!keys.length) {
+    box.innerHTML = '<div class="emptybag">没有匹配的 tactic。</div>';
+    st.cardsReady = true;
+    st.cardsDisabledFor = st.proved;
+    return;
+  }
+  box.innerHTML = keys.map(k => {
+    const c = CARDS[k] || {};
+    const f = FORMS[k];
+    const fs = f ? f.fields : [];
+    const tip = !fs.length ? '无参数' : (fs.every(x => x.optional) ? '参数可留空' : '需要参数');
+    const cls = 'card ' + (c.type || 'tactic') + (st.proved ? ' disabled' : '');
+    return '<div class="' + cls + '" data-k="' + esc(k) + '" title="' + esc(tip) + '">' +
+      '<div class="cn">' + esc(c.label || k) + '</div>' +
+      '<div class="cd">' + esc(c.desc || '') + '</div></div>';
+  }).join('');
+  box.querySelectorAll('.card').forEach(el => { el.onclick = () => onCard(el.dataset.k); });
+  st.cardsReady = true;
+  st.cardsDisabledFor = st.proved;
+}
+
+/* =========================================================
+ * 五、弹窗字段、卡片插入与编辑
+ * ========================================================= */
+function fieldId(i){ return 'af_' + i; }
+function formFields(key){ const f = FORMS[key]; return f && f.fields ? f.fields : []; }
+function fieldPlaceholder(f){
+  if (f.list) return f.optional ? '可留空；用空格分割' : '用空格分割';
+  return f.optional ? '可留空' : '输入';
+}
+function fieldIndexByKey(key, fieldKey){
+  const fs = formFields(key);
+  for (let i = 0; i < fs.length; i++) if (fs[i].key === fieldKey) return i;
+  return -1;
+}
+function activeFieldIndex(){
+  if (!argCtx) return 0;
+  const fs = formFields(argCtx.key);
+  if (!fs.length) return 0;
+  return Math.max(0, Math.min(argCtx.active || 0, fs.length - 1));
+}
+function activeFieldInput(){
+  if (!argCtx) return null;
+  return $(fieldId(activeFieldIndex()));
+}
+function setArgMessage(msg){
+  const m = $('apmsg');
+  if (!m) return;
+  m.textContent = msg || '';
+  m.classList.toggle('on', !!msg);
+}
+function appendToken(inp, token){
+  if (!inp) return;
+  const v = inp.value.trim();
+  if (!v) { inp.value = token; return; }
+  const oa = (v.match(/⟨/g) || []).length, ca = (v.match(/⟩/g) || []).length;
+  const op = (v.match(/\(/g) || []).length, cp = (v.match(/\)/g) || []).length;
+  if (oa > ca) { inp.value = v + ' ' + token + '⟩'.repeat(oa - ca); return; }
+  if (op > cp) { inp.value = v + ' ' + token + ')'.repeat(op - cp); return; }
+  if (v.split(/[\s,]+/).indexOf(token) >= 0) return;
+  inp.value = v + ' ' + token;
+}
+function chipsForField(key, fi){
+  const st = S;
+  const form = FORMS[key];
+  if (!st || !form) return [];
+  const field = form.fields[fi];
+  if (!field) return [];
+  const act = st.goals[0] || { target:'', context:[] };
+  const named = (act.context || []).filter(h => !h.name.includes('✝'));
+  const chips = [];
+  const add = (label, value, mode) => chips.push({ label:label, value:value, mode:mode || 'append' });
+  const addSets = (label, sets) => chips.push({ label:label, sets:sets });
+  const kind = field.kind || '';
+  if (kind === 'intro') {
+    const plan = introPlan(act.target, act.context);
+    plan.forEach(p => {
+      const nm = p.name || p.suggested;
+      if (!nm) return;
+      add(p.given ? nm : nm + ' · 新假设', nm, 'append');
+    });
+    if (plan.length) {
+      const all = plan.map(p => p.name || p.suggested).filter(Boolean);
+      if (all.length) add('全部引入：' + all.join(' '), all.join(' '), 'set');
+    }
+  } else if (kind === 'hyp') {
+    named.forEach(h => add(h.name + ' : ' + h.type, h.name, 'set'));
+  } else if (kind === 'hyps' || kind === 'targets' || kind === 'terms' || kind === 'lemmas' || kind === 'rewrite' || kind === 'locs') {
+    named.forEach(h => add(h.name + ' : ' + h.type, h.name, 'append'));
+  } else if (kind === 'term') {
+    if (key === 'exact') {
+      const t = prove(act.target, act.context, 4);
+      if (t) add('建议：' + t, t, 'set');
+    }
+    named.forEach(h => add(h.name + ' : ' + h.type, h.name, 'append'));
+  } else if (kind === 'pattern' && (key === 'rcases' || key === 'obtain')) {
+    const used = new Set((act.context || []).map(h => h.name));
+    named.forEach(h => {
+      const and = splitTop(unwrap(norm(h.type)), '∧');
+      if (and && and.length === 2) {
+        const n1 = freshNameForType(and[0], used);
+        const n2 = freshNameForType(and[1], used);
+        const pat = '⟨' + n1 + ', ' + n2 + '⟩';
+        if (key === 'rcases') addSets('拆 ' + h.name + ' → ' + pat, { targets:h.name, names:n1 + ' ' + n2 });
+        else addSets('拆 ' + h.name + ' → ' + pat, { pattern:pat, term:h.name });
+      }
+    });
+  }
+  return chips.slice(0, 24);
+}
+function refreshChips(){
+  const box = $('apchips');
+  if (!box) return;
+  const st = S;
+  if (!st || !argCtx || !argOpen()) { box.innerHTML = ''; return; }
+  const chips = chipsForField(argCtx.key, activeFieldIndex());
+  argCtx.chips = chips;
+  box.innerHTML = chips.map((ch, i) => '<button type="button" data-i="' + i + '">' + esc(ch.label) + '</button>').join('');
+}
+function applyChip(i){
+  if (!argCtx) return;
+  const ch = argCtx.chips && argCtx.chips[i];
+  if (!ch) return;
+  if (ch.sets) {
+    Object.keys(ch.sets).forEach(k => {
+      const fi = fieldIndexByKey(argCtx.key, k);
+      if (fi < 0) return;
+      const inp = $(fieldId(fi));
+      if (inp) inp.value = ch.sets[k];
+    });
+  } else {
+    const inp = activeFieldInput();
+    if (!inp) return;
+    if (ch.mode === 'set') inp.value = ch.value;
+    else appendToken(inp, ch.value);
+  }
+  setArgMessage('');
+  const a = activeFieldInput();
+  if (a) { try { a.focus(); } catch (e) {} }
+}
+function openArg(key, preset){
+  const st = S;
+  if (!st || st.proved) return;
+  const c = CARDS[key];
+  if (!c) return;
+  const fs = formFields(key);
+  if (!fs.length) { onCard(key); return; }
+  argCtx = { key:key, active:0, chips:[] };
+  $('aptitle').textContent = c.label || key;
+  $('apdesc').textContent = c.desc || '';
+  setArgMessage('');
+  let html = '';
+  fs.forEach((f, i) => {
+    let v = '';
+    if (preset && typeof preset === 'object' && preset[f.key] != null) v = String(preset[f.key]);
+    else if (typeof preset === 'string' && i === 0) v = preset;
+    html += '<label class="af">' +
+      '<span class="afl">' + esc(f.label) + (f.optional ? ' <span class="afopt">可留空</span>' : '') + '</span>' +
+      '<input class="afi" id="' + fieldId(i) + '" data-i="' + i + '" data-key="' + esc(f.key) + '" autocomplete="off" spellcheck="false" placeholder="' + esc(fieldPlaceholder(f)) + '" value="' + esc(v) + '">' +
+      '</label>';
+  });
+  $('argfields').innerHTML = html;
+  fs.forEach((f, i) => {
+    const inp = $(fieldId(i));
+    if (!inp) return;
+    if (preset && typeof preset === 'object' && preset[f.key] != null) inp.value = String(preset[f.key]);
+    else if (typeof preset === 'string' && i === 0) inp.value = preset;
+    else inp.value = '';
+  });
+  $('apchips').innerHTML = '';
+  $('argp').classList.add('on');
+  argCtx.active = 0;
+  refreshChips();
+  try { setTimeout(() => { const a = activeFieldInput(); if (a) a.focus(); }, 20); } catch (e) {}
+}
+function closeArg(){
+  closeUnicodeMenu();
+  const p = $('argp'); if (p) p.classList.remove('on');
+  const f = $('argfields'); if (f) f.innerHTML = '';
+  const ch = $('apchips'); if (ch) ch.innerHTML = '';
+  setArgMessage('');
+  argCtx = null;
+}
+function argOpen(){ const p = $('argp'); return !!(p && p.classList.contains('on')); }
+function readFormValues(key){
+  const fs = formFields(key);
+  const vals = {};
+  fs.forEach((f, i) => { const inp = $(fieldId(i)); vals[f.key] = inp ? inp.value : ''; });
+  return vals;
+}
+function validateAndBuild(key){
+  const form = FORMS[key];
+  if (!form) { setArgMessage('该卡片没有可用表单。'); return null; }
+  const vals = readFormValues(key);
+  const fs = form.fields || [];
+  for (let i = 0; i < fs.length; i++) {
+    const f = fs[i];
+    if (f.optional) continue;
+    const raw = vals[f.key];
+    const missing = f.list ? splitList(raw).length === 0 : !txt(raw);
+    if (missing) {
+      setArgMessage('请填写「' + f.label + '」。');
+      const inp = $(fieldId(i));
+      if (inp) { try { inp.focus(); } catch (e) {} }
+      return null;
+    }
+  }
+  let code = '';
+  try { code = String(form.build(vals)); } catch (e) { setArgMessage('生成 tactic 失败：' + e.message); return null; }
+  if (!txt(code)) { setArgMessage('生成结果为空。'); return null; }
+  return { code:code, values:vals };
+}
+function confirmArg(){
+  if (!argCtx) return;
+  const key = argCtx.key;
+  const built = validateAndBuild(key);
+  if (!built) return;
+  const c = CARDS[key] || {};
+  closeArg();
+  insertGenerated(built.code, c.label || key);
+}
+function onCard(key){
+  const st = S;
+  if (!st || st.proved) return;
+  const c = CARDS[key];
+  if (!c) return;
+  closeResult();
+  const fs = formFields(key);
+  if (!fs.length) {
+    const form = FORMS[key];
+    const code = form && form.build ? String(form.build({})) : key;
+    insertGenerated(code, c.label || key);
+    return;
+  }
+  openArg(key, {});
+}
+function clickHyp(i){
+  const st = S;
+  if (!st || st.proved) return;
+  const act = st.goals[0];
+  if (!act) return;
+  const h = act.context[i];
+  if (!h) return;
+  const anon = h.name.includes('✝');
+  if (argOpen()) {
+    if (anon) { flash('✝ 是 Lean 生成的匿名名，不能直接引用。请执行 assumption，或先用 rcases / rename_i 命名。'); return; }
+    appendToken(activeFieldInput(), h.name);
+    setArgMessage('');
+    return;
+  }
+  if (anon) {
+    flash('✝ 是 Lean 生成的匿名名，不能直接引用。请执行 assumption，或先用 rcases / rename_i 命名。');
+    return;
+  }
+  closeResult();
+  if (unwrap(norm(h.type)) === unwrap(norm(act.target))) {
+    insertGenerated('exact ' + h.name, 'exact');
+    return;
+  }
+  openArg('exact', { term:h.name });
+}
+function insertGenerated(code, label){
+  const st = S;
+  if (!st || st.proved) return;
+  code = String(code == null ? '' : code).replace(/\r\n/g, '\n').replace(/\s+$/, '');
+  if (!code) return;
+  closeResult();
+  const ta = $('codeeditor');
+  if (!ta) return;
+  const v = st.body;
+  const pos = typeof ta.selectionStart === 'number' ? ta.selectionStart : v.length;
+  const info = lineInfo(v, pos);
+  let newV = '';
+  let newPos = 0;
+  if (!info.text.trim()) {
+    const base = leadingIndent(info.text);
+    const block = indentCode(code, base);
+    newV = v.slice(0, info.start) + block + v.slice(info.end);
+    newPos = info.start + block.length;
+  } else {
+    const base = nextIndentFor(info.text);
+    const block = indentCode(code, base);
+    newV = v.slice(0, info.end) + '\n' + block + v.slice(info.end);
+    newPos = info.end + 1 + block.length;
+  }
+  snapshotBeforeChange(st);
+  setEditorText(st, newV, newPos, newPos, { schedule:true, delay:80, render:true, focus:true });
+  const first = code.split('\n')[0];
+  log('插入 <b>' + esc(label || '') + '</b>：' + esc(first) + (code.indexOf('\n') >= 0 ? ' …' : ''), 'good');
+}
+
+/* ---------- Lean 风格 Unicode 输入：\ 前缀补全 ---------- */
+const UNICODE_ENTRIES = [
+  ['forall','∀'],['exists','∃'],['lambda','λ'],['fun','λ'],['->','→'],['to','→'],['<-','←'],['from','←'],
+  ['<->','↔'],['iff','↔'],['=>','⇒'],['implies','⇒'],['<=','≤'],['le','≤'],['>=','≥'],['ge','≥'],
+  ['!=','≠'],['ne','≠'],['=','='],['eq','='],['*','×'],['times','×'],['/','÷'],['div','÷'],
+  ['+-','±'],['pm','±'],['~','¬'],['not','¬'],['and','∧'],['or','∨'],['||','∨'],['&&','∧'],
+  ['in','∈'],['notin','∉'],['subset','⊆'],['subseteq','⊆'],['supset','⊇'],['supseteq','⊇'],
+  ['subsetneq','⊂'],['supsetneq','⊃'],['union','∪'],['cup','∪'],['inter','∩'],['cap','∩'],
+  ['empty','∅'],['emptyset','∅'],['prod','×'],['sum','⊕'],['oplus','⊕'],['otimes','⊗'],
+  ['infty','∞'],['inf','∞'],['partial','∂'],['nabla','∇'],['sqrt','√'],['degree','°'],
+  ['alpha','α'],['beta','β'],['gamma','γ'],['delta','δ'],['epsilon','ε'],['eps','ε'],['zeta','ζ'],
+  ['eta','η'],['theta','θ'],['iota','ι'],['kappa','κ'],['lambda','λ'],['mu','μ'],['nu','ν'],
+  ['xi','ξ'],['pi','π'],['rho','ρ'],['sigma','σ'],['tau','τ'],['upsilon','υ'],['phi','φ'],['chi','χ'],
+  ['psi','ψ'],['omega','ω'],['Gamma','Γ'],['Delta','Δ'],['Theta','Θ'],['Lambda','Λ'],['Pi','Π'],
+  ['Sigma','Σ'],['Phi','Φ'],['Psi','Ψ'],['Omega','Ω'],['forall','∀'],['exists','∃'],['sum','∑'],
+  ['prod','∏'],['integral','∫'],['int','∫'],['approx','≈'],['sim','∼'],['cong','≅'],['equiv','≡'],
+  ['propto','∝'],['perp','⊥'],['orthogonal','⊥'],['angle','∠'],['triangle','△'],['bot','⊥'],['top','⊤'],
+  ['<','⟨'],['>','⟩'],
+  ['<->','↔'],['iff','↔'],['subset','⊆'],['x','×']
+];
+let unicodeState = { open:false, start:-1, end:-1, items:[], index:0 };
+function unicodeMatch(text, pos){
+  const before = String(text || '').slice(0, pos);
+  const m = before.match(/\\([A-Za-z0-9_<>=!+\-*~|.]*)$/);
+  return m ? { start:pos - m[1].length - 1, end:pos, term:m[1] } : null;
+}
+function unicodeItems(term){
+  const q = String(term || '').toLowerCase();
+  if (!q) return UNICODE_ENTRIES.slice(0, 30);
+  const seen = new Set();
+  const hits = UNICODE_ENTRIES.filter(([name, sym]) => {
+    if (seen.has(name + sym)) return false;
+    seen.add(name + sym);
+    return name.toLowerCase().includes(q);
+  });
+  hits.sort((a, b) => {
+    const an = a[0].toLowerCase(), bn = b[0].toLowerCase();
+    const ar = an === q ? 0 : (an.startsWith(q) ? 1 : 2);
+    const br = bn === q ? 0 : (bn.startsWith(q) ? 1 : 2);
+    return ar - br;
+  });
+  return hits.slice(0, 30);
+}
+function closeUnicodeMenu(){
+  unicodeState.open = false;
+  unicodeState.input = null;
+  const codeBox = $('unicodeMenu');
+  if (codeBox) codeBox.classList.remove('on');
+  const argBox = $('argUnicodeMenu');
+  if (argBox) argBox.classList.remove('on');
+  const customBox = $('customUnicodeMenu');
+  if (customBox) customBox.classList.remove('on');
+}
+function renderUnicodeMenu(boxId){
+  const box = $(boxId || (unicodeState.input && unicodeState.input.id === 'codeeditor' ? 'unicodeMenu' : 'argUnicodeMenu'));
+
+  if (!box) return;
+  if (!unicodeState.open || !unicodeState.items.length) { box.classList.remove('on'); return; }
+  box.classList.add('on');
+  box.innerHTML = unicodeState.items.map((it, i) =>
+    '<div class="um' + (i === unicodeState.index ? ' on' : '') + '" data-i="' + i + '"><span class="us">' + esc(it[1]) + '</span><span>' + esc(it[0]) + '</span></div>'
+  ).join('');
+  box.querySelectorAll('.um').forEach(el => {
+    el.onmouseenter = () => {
+      const i = Number(el.dataset.i);
+      if (unicodeState.index !== i) {
+        unicodeState.index = i;
+        box.querySelectorAll('.um').forEach(x => x.classList.toggle('on', x === el));
+      }
+    };
+    el.onmousedown = ev => { ev.preventDefault(); insertUnicodeItem(Number(el.dataset.i)); };
+  });
+}
+function unicodeTarget(){ const a = document.activeElement; if (!a) return null; if (a.id === 'codeeditor') return a; if (a.classList && a.classList.contains('afi')) return a; if (a.id === 'customGoal' || a.id === 'customSummary') return a; return null; }
+function updateUnicodeMenu(){
+  const ta = unicodeTarget();
+  if (!ta) { closeUnicodeMenu(); return; }
+  const m = unicodeMatch(ta.value, ta.selectionStart);
+  if (!m || ta.selectionStart !== ta.selectionEnd) { closeUnicodeMenu(); return; }
+  const items = unicodeItems(m.term);
+  unicodeState = { open:items.length > 0, start:m.start, end:m.end, items, index:0, input:ta };
+  if (!items.length) { closeUnicodeMenu(); return; }
+  const boxId = ta.id === 'codeeditor' ? 'unicodeMenu' : (ta.id === 'customGoal' || ta.id === 'customSummary' ? 'customUnicodeMenu' : 'argUnicodeMenu');
+  const box = $(boxId);
+  const panel = ta.id === 'codeeditor' ? $('codepanel') : (ta.id === 'customGoal' || ta.id === 'customSummary' ? $('customBox') : $('argp'));
+  if (box) {
+    if (ta.id === 'codeeditor' && panel) {
+      const line = lineInfo(ta.value, ta.selectionStart).line;
+      const lineH = 23.1;
+      const top = Math.min(panel.clientHeight - 60, 38 + line * lineH + 30 - ta.scrollTop);
+      box.style.left = 'calc(46px + 12px)';
+      box.style.top = Math.max(38, top) + 'px';
+    } else {
+      const r = ta.getBoundingClientRect();
+      box.style.left = Math.max(0, Math.min(window.innerWidth - 240, r.left)) + 'px';
+      box.style.top = Math.max(0, Math.min(window.innerHeight - 60, r.bottom + 2)) + 'px';
+    }
+  }
+  renderUnicodeMenu(boxId);
+}
+function insertUnicodeItem(i){
+  const ta = unicodeState.input || unicodeTarget();
+  if (!ta || !unicodeState.items[i]) return;
+  const item = unicodeState.items[i];
+  const start = unicodeState.start, end = unicodeState.end;
+  const value = ta.value.slice(0, start) + item[1] + ta.value.slice(end);
+  ta.value = value;
+  ta.selectionStart = ta.selectionEnd = start + item[1].length;
+  closeUnicodeMenu();
+  if (ta.id === 'codeeditor') onEditorInput(); else ta.dispatchEvent(new Event('input', { bubbles:true }));
+  ta.focus();
+}
+function unicodeKey(e){
+  if (!unicodeState.open) return false;
+  if (e.isComposing) return false;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeUnicodeMenu(); return true; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    e.stopPropagation();
+    const n = unicodeState.items.length;
+    if (n) {
+      unicodeState.index = e.key === 'ArrowDown'
+        ? (unicodeState.index + 1) % n
+        : (unicodeState.index - 1 + n) % n;
+      renderUnicodeMenu();
+    }
+    return true;
+  }
+  if (e.key === 'Tab' || e.key === 'Enter') {
+    e.preventDefault();
+    e.stopPropagation();
+    insertUnicodeItem(unicodeState.index);
+    return true;
+  }
+  if (e.key === ' ') {
+    const cur = unicodeMatch(unicodeState.input ? unicodeState.input.value : '', unicodeState.input ? unicodeState.input.selectionStart : 0);
+    const typedTerm = cur ? cur.term : '';
+    const exact = typedTerm && unicodeState.items.find(it => it[0].toLowerCase() === typedTerm.toLowerCase());
+    if (exact) {
+      e.preventDefault();
+      e.stopPropagation();
+      insertUnicodeItem(unicodeState.items.indexOf(exact));
+    } else {
+      closeUnicodeMenu();
+    }
+    return true;
+  }
+  return false;
+}
+/* ---------- 编辑器输入 / 光标 / 撤销 ---------- */
+function onEditorInput(){
+  const st = S;
+  if (!st) return;
+  const ta = $('codeeditor');
+  if (!ta) return;
+  if (!st.typing) {
+    st.undo.push({ body:st.body, start:st.lastSel ? st.lastSel.start : 0, end:st.lastSel ? st.lastSel.end : 0 });
+    if (st.undo.length > 200) st.undo.shift();
+    st.typing = true;
+  }
+  if (st.typingTimer) clearTimeout(st.typingTimer);
+  st.typingTimer = setTimeout(() => { if (S === st) st.typing = false; }, 900);
+  st.body = ta.value;
+  const info = lineInfo(st.body, ta.selectionStart);
+  const changedLine = st.cursorLine !== info.line;
+  st.cursorLine = info.line;
+  st.lastSel = { start:ta.selectionStart, end:ta.selectionEnd };
+  updateGutter();
+  updateUnicodeMenu();
+  scheduleCheck(st, changedLine ? 120 : 320);
+}
+function syncCursor(){
+  const st = S;
+  if (!st) return;
+  const ta = $('codeeditor');
+  if (!ta) return;
+  // While the Unicode menu is open, arrows/Tab/Enter belong to the menu.
+  // Keep the textarea caret untouched until the menu is closed or an item is inserted.
+  if (unicodeState.open) return;
+  const info = lineInfo(st.body, ta.selectionStart);
+  const changed = st.cursorLine !== info.line;
+  st.cursorLine = info.line;
+  st.lastSel = { start:ta.selectionStart, end:ta.selectionEnd };
+  updateUnicodeMenu();
+  if (changed) {
+    updateGutter();
+    scheduleCheck(st, 100);
+  }
+}
+function editorTab(shift){
+  const st = S;
+  if (!st || st.proved) return;
+  const ta = $('codeeditor');
+  if (!ta) return;
+  const v = st.body;
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  if (!shift) {
+    const nv = v.slice(0, s) + '  ' + v.slice(e);
+    commitEditorChange(st, nv, s + 2, s + 2, { schedule:true, delay:120, render:true, focus:true });
+    return;
+  }
+  const info = lineInfo(v, s);
+  const m = info.text.match(/^[ \t]{1,2}/);
+  if (!m) return;
+  const removeLen = m[0].length;
+  const nv = v.slice(0, info.start) + v.slice(info.start + removeLen);
+  const np = Math.max(info.start, s - removeLen);
+  commitEditorChange(st, nv, np, np, { schedule:true, delay:120, render:true, focus:true });
+}
+function undo(){
+  const st = S;
+  if (!st || st.proved) return;
+  if (!st.undo || !st.undo.length) return;
+  if (st.typingTimer) { clearTimeout(st.typingTimer); st.typingTimer = null; }
+  st.typing = false;
+  const snap = st.undo.pop();
+  if (!snap) return;
+  closeResult();
+  setEditorText(st, snap.body, snap.start, snap.end, { schedule:true, delay:0, render:true, focus:true });
+  log('已撤销上一步编辑', 'sys');
+  if (argOpen()) refreshChips();
+}
+
+/* =========================================================
+ * 六、错误提示 / 完成 / 菜单 / 启动
+ * ========================================================= */
+function closeResult(){ const r = $('result'); if (r) r.classList.remove('on'); }
+function flash(t, ms){
+  const box = $('result');
+  if (!box) return;
+  box.className = 'bad on';
+  box.innerHTML = '<div class="rt" style="font-size:15px">' + esc(t) + '</div>';
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(closeResult, ms || 4000);
+}
+function win(){
+  const st = S;
+  if (!st) return;
+  const proof = proofText(st);
+  const lc = proofLineCount(st.body);
+  $('endbox').innerHTML = '<h2 style="margin:4px 0">' + esc(st.lv.name) + ' · 证明完成</h2>' +
+    '<div class="sub">Lean 内核检查通过。</div><pre>' + esc(proof) + '</pre>' +
+    '<div class="sub">证明代码 ' + lc + ' 行</div>' +
+    '<div class="mb"><button onclick="showMenu()">返回列表</button>' +
+    (st.id + 1 < LEVELS.length ? '<button class="pri" onclick="startLevel(' + (st.id + 1) + ')">下一题</button>' : '') +
+    '<button onclick="startLevel(' + st.id + ')">重新开始</button></div>';
+  $('end').classList.add('on');
+  renderMenu();
+}
+function log(text, kind){
+  if (!S) return;
+  S.log.push({ text:text, kind:kind });
+  if (S.log.length > 200) S.log.shift();
+  const box = $('logbody');
+  if (!box) return;
+  box.innerHTML = S.log.map(l => '<div class="le ' + (l.kind || '') + '">' + l.text + '</div>').join('');
+  box.scrollTop = box.scrollHeight;
+}
+let customEditIndex = null;
+function renderMenu(){
+  $('levels').innerHTML = LEVELS.map((lv, i) => {
+    let actions = '';
+    if (lv.custom) {
+      actions = '<span class="lcactions">' +
+        '<button class="sm lcact" data-edit="' + esc(lv.id) + '">修改</button>' +
+        '<button class="sm lcact" data-del="' + esc(lv.id) + '">删除</button>' +
+        '</span>';
+    }
+    return '<div class="lc" onclick="startLevel(' + i + ')">' +
+      '<div class="lcmain">' +
+        '<div class="lt">' + esc(lv.name) + '</div>' +
+        '<div class="ls">' + esc(lv.summary) + '</div>' +
+      '</div>' + actions +
+    '</div>';
+  }).join('') + '<button class="addlevel" id="btnAddLevel" title="新建关卡">+</button>';
+  const add = $('btnAddLevel');
+  if (add) add.onclick = openCustomLevel;
+  $('levels').querySelectorAll('[data-edit]').forEach(b => {
+    b.onclick = e => { e.stopPropagation(); openCustomLevel(b.dataset.edit); };
+  });
+  $('levels').querySelectorAll('[data-del]').forEach(b => {
+    b.onclick = e => { e.stopPropagation(); deleteCustomLevel(b.dataset.del); };
+  });
+}
+function openCustomLevel(levelId){
+  const m = $('customModal');
+  if (!m) return;
+  const lv = (levelId != null) ? LEVELS.find(l => l.custom && l.id === levelId) : null;
+  customEditIndex = lv ? lv.id : null;
+  $('customBoxTitle').textContent = customEditIndex == null ? '新建关卡' : '修改关卡';
+  $('customCreate').textContent = customEditIndex == null ? '创建' : '保存';
+  $('customGoal').value = lv ? lv.goal : '';
+  $('customSummary').value = lv ? lv.summary : '';
+  setCustomMsg('');
+  m.classList.add('on');
+  try { $('customGoal').focus(); } catch (e) {}
+}
+function closeCustomLevel(){ closeUnicodeMenu(); const m = $('customModal'); if (m) m.classList.remove('on'); customEditIndex = null; }
+function setCustomMsg(text, bad){
+  const el = $('customMsg'); if (!el) return;
+  el.textContent = text || '';
+  el.style.color = bad ? '#f48771' : '#89d185';
+}
+function loadCustomLevels(){
+  return fetch('/custom-levels').then(r => r.json()).then(j => {
+    const builtin = LEVELS.filter(l => !l.custom);
+    if (j && Array.isArray(j.levels)) LEVELS = builtin.concat(j.levels);
+    renderMenu();
+  }).catch(() => {});
+}
+function createCustomLevel(){
+  const goal = ($('customGoal').value || '').trim();
+  const summary = ($('customSummary').value || '').trim();
+  if (!goal) { setCustomMsg('请输入命题的 Lean 表述。', true); return; }
+  if (!summary) { setCustomMsg('请输入简介。', true); return; }
+  const editIndex = customEditIndex;
+  setCustomMsg('正在检测 Lean 命题语法…', false);
+  const payload = { goal:goal, summary:summary };
+  if (editIndex != null) payload.id = editIndex;
+  postJson('/custom-levels', payload).then(j => {
+    if (!j || !j.ok) { setCustomMsg((j && j.error) || '无法保存关卡。', true); return; }
+    if (!j.id) { setCustomMsg('服务器没有返回检查任务。', true); return; }
+    const wait = () => fetch('/verify-result?id=' + encodeURIComponent(j.id)).then(r => r.json()).then(r => {
+      if (!r.done) { setTimeout(wait, 120); return; }
+      if (!r.ok) { setCustomMsg(r.error || '命题语法检查未通过。', true); return; }
+      if (r.levels) LEVELS = LEVELS.filter(l => !l.custom).concat(r.levels);
+      renderMenu();
+      closeCustomLevel();
+      setCustomMsg('');
+    }).catch(() => setCustomMsg('检查 Lean 命题时出错。', true));
+    wait();
+  }).catch(() => setCustomMsg('无法联系服务器。', true));
+}
+function deleteCustomLevel(levelId){
+  const lv = LEVELS.find(l => l.custom && l.id === levelId);
+  if (!lv) return;
+  if (!window.confirm('确定删除这个自定义关卡吗？')) return;
+  postJson('/custom-levels/delete', { id:levelId }).then(j => {
+    if (!j || !j.ok) { setCustomMsg((j && j.error) || '删除失败。', true); return; }
+    if (j.levels) LEVELS = LEVELS.filter(l => !l.custom).concat(j.levels);
+    renderMenu();
+  }).catch(() => setCustomMsg('无法联系服务器。', true));
+}
+function clearLevelRuntime(){
+  if (S) {
+    if (S.queryTimer) clearTimeout(S.queryTimer);
+    if (S.typingTimer) clearTimeout(S.typingTimer);
+  }
+  S = null;
+  closeArg();
+  closeResult();
+  $('end').classList.remove('on');
+  const lg = $('log'); if (lg) lg.classList.remove('on');
+}
+function showScreen(name){
+  ['cover', 'settle', 'menu', 'battle'].forEach(id => {
+    const el = $(id);
+    if (el) el.classList.toggle('on', id === name);
+  });
+}
+function showCover(){
+  showMenu();
+  showScreen('cover');
+}
+let leanSettings = null;
+function setMsg(text, bad){
+  // 设置页的绿色总提示栏已删除；错误仍由各安装行/环境提示显示。
+  if (!bad) return;
+  const det = $('setLeanDetect');
+  if (det && text) { det.textContent = text; det.classList.remove('ok'); det.classList.add('bad'); }
+}
+function renderSettings(){
+  if (!leanSettings) return;
+  const li = $('setLeanDir'), di = $('setDownloadDir');
+  if (li) li.textContent = leanSettings.leanDir || '未选择';
+  if (di) di.textContent = leanSettings.downloadDir || '';
+  const det = $('setLeanDetect');
+  if (det) {
+    let ok = false;
+    if (!leanSettings.leanDir) det.textContent = '未选择文件夹';
+    else if (!leanSettings.leanDirExists) det.textContent = '所选文件夹不存在';
+    else if (leanSettings.leanIsMathlib) { ok = true; det.textContent = '已检测到 Mathlib / Lake 项目'; }
+    else if (leanSettings.leanExe) { ok = true; det.textContent = '已检测到独立 Lean'; }
+    else det.textContent = '未检测到 lean.exe 或 Mathlib 项目';
+    det.classList.toggle('ok', ok);
+    det.classList.toggle('bad', !ok);
+  }
+}
+function loadSettings(){
+  return fetch('/lean-settings').then(r => r.json()).then(j => {
+    leanSettings = j;
+    renderSettings();
+    return j;
+  }).catch(() => { setMsg('无法读取 Lean 设置。', true); });
+}
+function saveSettings(payload){
+  // 只提交本次改动的字段；服务端保留其他设置。
+  const body = {};
+  if (payload && 'leanDir' in payload) body.leanDir = payload.leanDir;
+  if (payload && 'downloadDir' in payload) body.downloadDir = payload.downloadDir;
+  return postJson('/lean-settings', body).then(j => {
+    leanSettings = j;
+    renderSettings();
+    setMsg('设置已保存。');
+    return j;
+  }).catch(() => { setMsg('设置保存失败。', true); });
+}
+let downloadTimer = null;
+function renderInstall(kind, d){
+  const isMath = kind === 'mathlib';
+  const st = $(isMath ? 'setMathlibProgress' : 'setDownloadProgress');
+  const btn = $(isMath ? 'btnDownloadMathlib' : 'btnDownloadLean');
+  const active = !!(d && (d.active || d.state === 'checking' || d.state === 'downloading' || d.state === 'extracting'));
+  if (btn) btn.disabled = active;
+  const cancelBtn = $('btnCancelDownload');
+  if (cancelBtn) cancelBtn.disabled = !(
+    (leanDownloadState && (leanDownloadState.active || leanDownloadState.state === 'checking' || leanDownloadState.state === 'downloading' || leanDownloadState.state === 'extracting')) ||
+    (mathlibDownloadState && (mathlibDownloadState.active || mathlibDownloadState.state === 'checking' || mathlibDownloadState.state === 'downloading' || mathlibDownloadState.state === 'extracting'))
+  );
+  if (!st) return;
+  if (!d) { st.textContent = '未开始'; return; }
+  if (d.state === 'downloading') {
+    const mb = n => (Number(n || 0) / 1048576).toFixed(1) + ' MB';
+    st.textContent = '进度：' + (d.progress || 0) + '%  ·  ' + mb(d.downloaded) + ' / ' + (d.total ? mb(d.total) : '未知');
+  } else if (d.state === 'extracting') st.textContent = '正在解压，请稍候…';
+  else if (d.state === 'error') st.textContent = d.error || '';
+  else st.textContent = d.message || d.state || '';
+  st.classList.toggle('bad', d.state === 'error');
+}
+let leanDownloadState = null, mathlibDownloadState = null;
+function pollDownload(){
+  if (downloadTimer) clearTimeout(downloadTimer);
+  const tick = () => {
+    Promise.all([
+      fetch('/lean-download-status').then(r => r.json()).catch(() => null),
+      fetch('/mathlib-download-status').then(r => r.json()).catch(() => null),
+    ]).then(([a, b]) => {
+      leanDownloadState = a; mathlibDownloadState = b;
+      renderInstall('lean', a); renderInstall('mathlib', b);
+      const active = [a, b].some(d => d && (d.active || d.state === 'checking' || d.state === 'downloading' || d.state === 'extracting'));
+      if (active) downloadTimer = setTimeout(tick, 300);
+      else { downloadTimer = null; if ((a && a.state === 'done') || (b && b.state === 'done')) loadSettings(); }
+    }).catch(() => { downloadTimer = null; });
+  };
+  tick();
+}
+function startDownloadLean(){
+  return postJson('/lean-download', {}).then(r => {
+    if (r && r.already) { setMsg('目标目录已有 Lean，无需重新下载。'); pollDownload(); return; }
+    if (r && r.error) { setMsg(r.error, true); return; }
+    pollDownload();
+  }).catch(() => { setMsg('无法发起 Lean 下载。', true); });
+}
+function startDownloadMathlib(){
+  return postJson('/mathlib-download', {}).then(r => {
+    if (r && r.already) { setMsg('目标目录已有 Mathlib，无需重新下载。'); pollDownload(); return; }
+    if (r && r.error) { setMsg(r.error, true); return; }
+    pollDownload();
+  }).catch(() => { setMsg('无法发起 Mathlib 下载。', true); });
+}
+function cancelDownloadLean(){
+  return postJson('/lean-download-cancel', {}).then(r => {
+    if (r && r.error) { setMsg(r.error, true); return; }
+    if (r && r.cancelled) {
+      setMsg('下载已中止。');
+      downloadTimer && clearTimeout(downloadTimer);
+      downloadTimer = null;
+    } else {
+      setMsg('没有正在进行的下载。');
+    }
+    pollDownload();
+  }).catch(() => { setMsg('无法中止下载。', true); });
+}
+function showSettings(){
+  showScreen('settle');
+  setMsg('');
+  pollDownload();
+  return loadSettings();
+}
+function recheckLeanDir(){
+  setMsg('');
+  return postJson('/lean-recheck', {}).then(j => {
+    leanSettings = j;
+    renderSettings();
+    return loadSettings();
+  }).then(() => {
+    // The bridge may be started asynchronously by the recheck request.
+    setTimeout(checkBridge, 800);
+  }).catch(() => { setMsg('无法重新检测 Lean 环境。', true); });
+}
+function pickPath(mode, field){
+  return postJson('/pick-path', { mode:mode }).then(r => {
+    if (!r || !r.ok || !r.path) {
+      // 用户取消对话框不是错误；只有非取消类失败才提示。
+      if (r && r.error && !/dialog result|cancel|cancelled/i.test(String(r.error))) {
+        setMsg('路径选择失败：' + r.error, true);
+      }
+      return null;
+    }
+    return saveSettings(field === 'lean' ? { leanDir:r.path } : { downloadDir:r.path }).then(j => { if (field === 'lean') setMsg(''); return j; });
+  }).catch(() => { setMsg('无法打开路径选择窗口。', true); });
+}
+function showMenu(){
+  clearLevelRuntime();
+  showScreen('menu');
+  renderMenu();
+}
+function startLevel(i){
+  if (S) {
+    if (S.queryTimer) clearTimeout(S.queryTimer);
+    if (S.typingTimer) clearTimeout(S.typingTimer);
+  }
+  closeArg();
+  closeResult();
+  $('end').classList.remove('on');
+  const st = {
+    lv:LEVELS[i], id:i,
+    body:'', goals:[], endGoals:[], errors:[], warnings:[], proved:false, won:false,
+    checking:true, checkedSeq:-1, seq:0, queryTimer:null, inflight:false, pendingCheck:false,
+    undo:[], typing:false, typingTimer:null, cursorLine:0, lastSel:{start:0,end:0},
+    cardsReady:false, cardsDisabledFor:undefined, log:[],
+  };
+  S = st;
+  const ta = $('codeeditor');
+  if (ta) {
+    ta.value = '';
+    ta.selectionStart = 0;
+    ta.selectionEnd = 0;
+    try { ta.scrollTop = 0; ta.scrollLeft = 0; } catch (e) {}
+  }
+  showScreen('battle');
+  const lg = $('log'); if (lg) lg.classList.remove('on');
+  log('载入：<b>' + esc(st.lv.name) + '</b>', 'sys');
+  log('训练要点：' + esc(st.lv.summary), 'sys');
+  renderDeckTabs();
+  render();
+  startCheck(st);
+  try { setTimeout(() => { if (S === st) $('codeeditor').focus(); }, 30); } catch (e) {}
+}
+
+/* =========================================================
+ * 七、事件 / 启动
+ * ========================================================= */
+function bindEvents(){
+  $('btnstart').onclick = showMenu;
+  $('btnsettings').onclick = showSettings;
+  $('btnPickLean').onclick = () => pickPath('lean', 'lean');
+  $('btnRecheckLean').onclick = recheckLeanDir;
+  $('btnPickDownload').onclick = () => pickPath('folder', 'download');
+  $('btnDownloadLean').onclick = startDownloadLean;
+  $('btnDownloadMathlib').onclick = startDownloadMathlib;
+  $('btnCancelDownload').onclick = cancelDownloadLean;
+  $('btnRestoreDefault').onclick = () => saveSettings({ downloadDir: '' }).then(j => {
+    if (j && j.defaultDownloadDir) setMsg('下载目录已恢复为：' + j.defaultDownloadDir);
+  });
+  $('btnquit').onclick = async () => {
+    // 先通知本机服务结束 Bridge/Lean，再尝试关闭浏览器窗口。
+    try {
+      await fetch('/shutdown', { method:'POST', keepalive:true });
+    } catch (e) {}
+    window.close();
+    setTimeout(() => { try { window.open('', '_self'); window.close(); } catch (e) {} }, 120);
+  };
+  $('customCancel').onclick = closeCustomLevel;
+  $('customCreate').onclick = createCustomLevel;
+  $('customModal').onclick = e => { if (e.target && e.target.id === 'customModal') closeCustomLevel(); };
+  $('btnlog').onclick = () => $('log').classList.toggle('on');
+  const ds = $('deckSearch');
+  if (ds) ds.addEventListener('input', () => {
+    deckQuery = ds.value;
+    const cp = $('cards'); if (cp) cp.scrollTop = 0;
+    renderCards();
+  });
+  $('apok').onclick = confirmArg;
+  $('apcancel').onclick = closeArg;
+  const af = $('argfields');
+  if (af) {
+    af.addEventListener('focusin', e => {
+      const t = e.target;
+      if (!t || !t.classList || !t.classList.contains('afi') || !argCtx) return;
+      argCtx.active = Number(t.dataset.i) || 0;
+      refreshChips();
+      updateUnicodeMenu();
+    });
+    af.addEventListener('input', e => {
+      if (e.target && e.target.classList && e.target.classList.contains('afi')) {
+        setArgMessage('');
+        updateUnicodeMenu();
+      }
+    });
+    af.addEventListener('keydown', e => {
+      if (!argCtx) return;
+      if (unicodeKey(e)) return;
+      if (e.key === 'Enter') { e.preventDefault(); confirmArg(); }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeArg(); }
+    });
+  }
+  ['customGoal','customSummary'].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener('input', () => updateUnicodeMenu());
+    el.addEventListener('focus', () => updateUnicodeMenu());
+    el.addEventListener('click', () => updateUnicodeMenu());
+    el.addEventListener('keyup', () => updateUnicodeMenu());
+    el.addEventListener('keydown', e => { if (unicodeKey(e)) return; });
+  });
+  const ch = $('apchips');
+  if (ch) ch.addEventListener('click', e => {
+    const b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    applyChip(Number(b.dataset.i));
+  });
+  const ta = $('codeeditor');
+  if (ta) {
+    ta.addEventListener('input', onEditorInput);
+    ta.addEventListener('keydown', e => {
+      if (unicodeKey(e)) return;
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (!e.shiftKey) undo();
+        return;
+      }
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        editorTab(e.shiftKey);
+      }
+    });
+    ta.addEventListener('keyup', syncCursor);
+    ta.addEventListener('click', syncCursor);
+    ta.addEventListener('focus', syncCursor);
+    ta.addEventListener('select', syncCursor);
+    ta.addEventListener('scroll', () => {
+      const g = $('gutter');
+      if (g) g.scrollTop = ta.scrollTop;
+    });
+  }
+  document.addEventListener('selectionchange', () => {
+    if (S && document.activeElement === $('codeeditor')) syncCursor();
+  });
+  $('result').onclick = () => { if ($('result').classList.contains('on')) closeResult(); };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeArg(); closeResult(); }
+  });
+}
+let presenceES = null;
+function connectPresence(){
+  try {
+    if (typeof EventSource === 'undefined') return;
+    if (presenceES) return;
+    presenceES = new EventSource('/presence');
+  } catch (e) {}
+}
+function boot(){
+  bindEvents();
+  renderMenu();
+  loadCustomLevels();
+  checkBridge();
+  connectPresence();
+  // 不再定时自动检测 Lean 连接；只在页面启动和用户点击“重新检测”时检测。
+  // 兜底检测光标行：即使键盘/鼠标事件没有触发，也能按当前行刷新 Lean 状态。
+  setInterval(() => {
+    if (S && document.activeElement === $('codeeditor')) syncCursor();
+  }, 250);
+}
+boot();
+
+</script>
+</body>
+</html>
